@@ -34,6 +34,7 @@ import { m } from "./i18n/messages";
 import { appAtomRegistry, subscribeAtomChanges } from "./rpc/atomRegistry";
 import { applyThemeBackground } from "./themeBackground";
 import { applyThemeCss } from "./themeCss";
+import { applyTerminalPalette } from "./terminalPalette";
 import { themeServerEnvironmentThemesAtom } from "./state/server";
 
 export { EMBER_THEME, GROVE_THEME, IRIS_THEME, OCEAN_THEME, T3_CHAT_THEME, THEME_COLOR_ROLES };
@@ -1739,6 +1740,7 @@ export function applyThemeColorPreview(
   applyThemeCss(css);
   // A draft has no published wallpaper, so the stored theme's must not show under it.
   applyThemeBackground(undefined);
+  applyTerminalPalette(root, colors);
   setThemePreviewAppearance(appearance);
 }
 
@@ -1761,10 +1763,12 @@ export function applyThemePalette(theme: ThemePreference, appearance?: ThemeAppe
       root.style.setProperty(APP_THEME_VARIABLES[role], value);
     }
     applyContextChipVariables(root, colors);
+    applyTerminalPalette(root, colors);
     return;
   }
 
   delete root.dataset.themeId;
+  applyTerminalPalette(root, null);
   for (const variable of Object.values(APP_THEME_VARIABLES)) {
     root.style.removeProperty(variable);
   }

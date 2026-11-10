@@ -51,6 +51,8 @@ function setup(prompt: string, composerRichTextEnabled: boolean) {
           contextIds: [],
         }),
         isCaretOnVisualEdge: () => false,
+        setVimMode: () => {},
+        setVimNormalKeyInterceptor: () => {},
       },
     },
     composerMenuItemsRef: { current: [] },
