@@ -3,6 +3,7 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
+import * as Option from "effect/Option";
 
 import * as DesktopEnvironment from "./DesktopEnvironment.ts";
 import * as DesktopConfig from "./DesktopConfig.ts";
@@ -81,6 +82,16 @@ describe("DesktopEnvironment", () => {
       );
 
       assert.equal(environment.appDataDirectory, "/home/alice/.config");
+    }),
+  );
+
+  it.effect("reads the profile folder name from T3CODE_DESKTOP_PROFILE", () =>
+    Effect.gen(function* () {
+      const named = yield* makeEnvironment({}, { T3CODE_DESKTOP_PROFILE: " t3code-terminal " });
+      const unnamed = yield* makeEnvironment();
+
+      assert.deepStrictEqual(named.userDataProfile, Option.some("t3code-terminal"));
+      assert.deepStrictEqual(unnamed.userDataProfile, Option.none());
     }),
   );
 });
