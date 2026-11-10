@@ -39,8 +39,8 @@ import type { WorktreeSetupSnapshot } from "@t3tools/contracts/worktreeSetup";
 import { deriveTimelineMinimapItems } from "./timelineMinimapItems";
 import { parseScopedThreadKey } from "@t3tools/client-runtime/environment";
 import {
-  expandRunFold,
   INITIAL_RUN_FOLDS,
+  type RunFolds,
   runFoldsAfterLatestRunChange,
   toggleRunFold,
 } from "@t3tools/client-runtime/work-log/run-folds";
@@ -185,6 +185,7 @@ import { useStableHandoffRuns, useIncrementalTimelineRows, useStableRows } from 
 import { useClientSettings } from "../../hooks/useSettings";
 import { useAtomValue } from "@effect/atom-react";
 import { serverEnvironment } from "../../state/server";
+import { useTerminalMode } from "../../terminalMode";
 
 function timelineListStateFor(identity: string): {
   readonly identity: string;
@@ -533,6 +534,19 @@ const ConversationTimeline = memo(function ConversationTimeline({
     ...timelineListStateFor(listIdentityKey),
     findOpenAtOpening: findOpen,
   }));
+  const disclosuresOpenByDefault = useTerminalMode();
+  // With disclosures open by default the sets hold toggled ids, so revealing removes one.
+  const reveal = <T,>(ids: ReadonlySet<T>, id: T): ReadonlySet<T> => {
+    if (ids.has(id) !== disclosuresOpenByDefault) return ids;
+    const next = new Set(ids);
+    if (disclosuresOpenByDefault) next.delete(id);
+    else next.add(id);
+    return next;
+  };
+  const revealRun = (folds: RunFolds, runId: RunId): RunFolds => {
+    const expandedRunIds = reveal(folds.expandedRunIds, runId);
+    return expandedRunIds === folds.expandedRunIds ? folds : { ...folds, expandedRunIds };
+  };
   const [runFolds, setRunFolds] = useState(
     () => listState.rememberedPosition?.disclosures?.runs ?? INITIAL_RUN_FOLDS,
   );
@@ -645,7 +659,15 @@ const ConversationTimeline = memo(function ConversationTimeline({
     });
     const { runId, status } = observedLatestRun;
     if (observedLatestRun.identity === listIdentityKey && latestRun && runId && status) {
-      setRunFolds((folds) => runFoldsAfterLatestRunChange(folds, { runId, status }, latestRun));
+      if (!disclosuresOpenByDefault) {
+        setRunFolds((folds) => runFoldsAfterLatestRunChange(folds, { runId, status }, latestRun));
+      } else if (
+        latestRun.runId === runId &&
+        status === "running" &&
+        latestRun.status === "interrupted"
+      ) {
+        setRunFolds((folds) => revealRun(folds, runId));
+      }
     }
   }
 
@@ -677,7 +699,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
   if (expandedFindRunId !== activeFindRunId) {
     setExpandedFindRunId(activeFindRunId);
     if (activeFindRunId) {
-      setRunFolds((folds) => expandRunFold(folds, activeFindRunId));
+      setRunFolds((folds) => revealRun(folds, activeFindRunId));
     }
   }
   // A cited response folded inside a turn opens its fold once per activation;
@@ -721,17 +743,15 @@ const ConversationTimeline = memo(function ConversationTimeline({
     ).get(citedEntry.id);
     setCitationExpandedFor(citationRequest.key);
     if (citedRunId) {
-      setRunFolds((folds) => expandRunFold(folds, citedRunId));
+      setRunFolds((folds) => revealRun(folds, citedRunId));
     }
     const citedAttempt = citedEntry.attempt;
     if (citedAttempt?.status === "superseded") {
-      setExpandedAttemptIds((previous) =>
-        previous.has(citedAttempt.id) ? previous : new Set(previous).add(citedAttempt.id),
-      );
+      setExpandedAttemptIds((previous) => reveal(previous, citedAttempt.id));
     }
   }
   const { expandedRunIds } = activeFindRunId
-    ? expandRunFold(paintedRunFolds, activeFindRunId)
+    ? revealRun(paintedRunFolds, activeFindRunId)
     : paintedRunFolds;
 
   const activeFindAttemptId = activeFindMatch
@@ -741,15 +761,12 @@ const ConversationTimeline = memo(function ConversationTimeline({
   if (expandedFindAttemptId !== activeFindAttemptId) {
     setExpandedFindAttemptId(activeFindAttemptId);
     if (activeFindAttemptId) {
-      setExpandedAttemptIds((previous) =>
-        previous.has(activeFindAttemptId) ? previous : new Set(previous).add(activeFindAttemptId),
-      );
+      setExpandedAttemptIds((previous) => reveal(previous, activeFindAttemptId));
     }
   }
-  const visibleExpandedAttemptIds =
-    activeFindAttemptId && !paintedExpandedAttemptIds.has(activeFindAttemptId)
-      ? new Set(paintedExpandedAttemptIds).add(activeFindAttemptId)
-      : paintedExpandedAttemptIds;
+  const visibleExpandedAttemptIds = activeFindAttemptId
+    ? reveal(paintedExpandedAttemptIds, activeFindAttemptId)
+    : paintedExpandedAttemptIds;
 
   const isVisiblePendingApproval = (approval: PendingApproval) =>
     !heldApprovalRequestIds?.has(approval.requestId);
@@ -765,6 +782,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
     subagentRequests,
     expandedAttemptIds: visibleExpandedAttemptIds,
     expandedWorkGroupIds: paintedExpandedWorkGroupIds,
+    disclosuresOpenByDefault,
     isWorking,
     runlessWorkActive,
     activeTurnStartedAt,
@@ -2126,6 +2144,8 @@ function createTimelineKeyExtractor() {
 // LegendList estimates unmeasured rows from their type's average. Long messages of equal length
 // can differ in height by orders of magnitude, so each gets its own type to avoid nested-update loops.
 function getItemType(item: MessagesTimelineRow) {
+  // Expanded tool lists are far taller than one-line work rows; keep their size estimates apart.
+  if (item.kind === "work" && item.isExpandedToolGroup) return "work:details";
   if (item.kind !== "message") return item.kind;
   const lengthBucket = Math.max(0, Math.floor(Math.log2(item.message.text.length / 1000)));
   return lengthBucket < 2

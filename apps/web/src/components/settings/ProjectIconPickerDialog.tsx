@@ -1,5 +1,6 @@
 import { deriveProjectIdentity } from "../../projectIdentity";
 import { textDirection } from "~/textDirection";
+import { useTerminalMode } from "../../terminalMode";
 import type { ProjectIconColor, ProjectIconOverride } from "@t3tools/contracts/project";
 import { T, useGT, useMessages } from "gt-react";
 import { SearchIcon } from "lucide-react";
@@ -54,7 +55,7 @@ export function initialProjectIconDraft(
   return {
     mode: current?.kind ?? "lucide",
     iconName: current?.kind === "lucide" ? current.name : DEFAULT_ICON,
-    color: current && current.kind !== "emoji" ? current.color : automatic.color,
+    color: (current && "color" in current ? current.color : undefined) ?? automatic.color,
     letters: current?.kind === "monogram" ? current.text : automatic.monogram,
     emoji: current?.kind === "emoji" ? current.emoji : "💻",
   };
@@ -65,7 +66,7 @@ export function projectIconFromDraft(draft: ProjectIconDraft): ProjectIconOverri
   if (draft.mode === "lucide") return { kind: "lucide", name: draft.iconName, color: draft.color };
   if (draft.mode === "emoji") {
     const emoji = firstEmoji(draft.emoji);
-    return emoji ? { kind: "emoji", emoji } : null;
+    return emoji ? { kind: "emoji", emoji, color: draft.color } : null;
   }
   const text = draft.letters.normalize("NFKC").trim().toUpperCase();
   return isValidProjectMonogram(text) ? { kind: "monogram", text, color: draft.color } : null;
@@ -314,6 +315,8 @@ export function ProjectIconPicker({
 }) {
   const gt = useGT();
   const m = useMessages();
+  // Only Terminal mode shows an emoji project's color, so only it offers the picker for one.
+  const terminalMode = useTerminalMode();
   // Emptying the custom emoji box falls back to the grid pick. It lives here, not in
   // EmojiPane, because the pane remounts on every tab switch.
   const [pickedEmoji, setPickedEmoji] = useState(() =>
@@ -360,7 +363,7 @@ export function ProjectIconPicker({
         </Toggle>
       </ToggleGroup>
 
-      {draft.mode !== "emoji" ? (
+      {draft.mode !== "emoji" || terminalMode ? (
         <div>
           <PickerSectionLabel>
             <T>Color</T>
