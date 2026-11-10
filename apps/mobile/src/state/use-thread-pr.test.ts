@@ -11,7 +11,7 @@ import {
   linkedPullRequestMenuIcon,
   linkedPullRequestMenuSubtitle,
 } from "../features/threads/ThreadGitControls.logic";
-import { resolveThreadPrSource } from "./thread-pr-presentation";
+import { presentThreadLinkedPullRequests, resolveThreadPrSource } from "./thread-pr-presentation";
 
 function linkedPr(
   number: number,
@@ -37,6 +37,44 @@ function linkedPr(
     ...overrides,
   };
 }
+
+describe("presentThreadLinkedPullRequests", () => {
+  it("uses the top of a derived stack even when its bottom was linked later", () => {
+    const bottom = linkedPr(1, { linkedAt: "2026-09-09T00:00:00.000Z" });
+    const top = linkedPr(2);
+    expect(
+      presentThreadLinkedPullRequests([
+        bottom,
+        {
+          ...top,
+          snapshot: { ...top.snapshot!, baseBranch: "change-1" },
+        },
+      ]),
+    ).toMatchObject({
+      kind: "stack",
+      label: "2",
+      number: 2,
+      others: 1,
+      url: top.url,
+      accessibilityLabel: "#2 pull request open, in a stack of 2 pull requests",
+    });
+  });
+
+  it("shows the open pull request's number and counts the others", () => {
+    const merged = (number: number) => {
+      const link = linkedPr(number);
+      return { ...link, snapshot: { ...link.snapshot!, state: "merged" as const } };
+    };
+    expect(presentThreadLinkedPullRequests([merged(1), linkedPr(2), merged(3)])).toMatchObject({
+      kind: "pull-request",
+      number: 2,
+      label: "2",
+      others: 2,
+      state: "open",
+      accessibilityLabel: "#2 pull request open, and 2 more linked",
+    });
+  });
+});
 
 describe("resolveThreadPrSource compatibility", () => {
   const legacyRef = {
