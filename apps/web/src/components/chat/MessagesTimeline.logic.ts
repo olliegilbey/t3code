@@ -2050,6 +2050,9 @@ export function deriveMessagesTimelineRows(
     workflowAgents?: WorkflowAgentCounts | undefined;
     expandedAttemptIds?: ReadonlySet<RunAttemptId>;
     expandedWorkGroupIds?: ReadonlySet<string>;
+    /** Terminal mode: folds and tool groups start open, and the expanded sets hold toggled ids.
+     * A group of only thoughts starts closed, as it does outside Terminal mode. */
+    disclosuresOpenByDefault?: boolean;
     isWorking: boolean;
     /** Native subagent work has no app run; runless entries form the live response. */
     runlessWorkActive?: boolean;
@@ -2084,6 +2087,12 @@ export function deriveMessagesTimelineRows(
       timelineEntries: input.timelineEntries.filter((entry) => !isPendingSteer(entry)),
     };
   }
+  const isDisclosureOpen = <T>(toggledIds: ReadonlySet<T> | undefined, id: T) =>
+    (toggledIds?.has(id) ?? false) !== (input.disclosuresOpenByDefault === true);
+  const isWorkGroupOpen = (groupId: string, entries: ReadonlyArray<WorkLogEntry>) =>
+    (input.expandedWorkGroupIds?.has(groupId) ?? false) !==
+    (input.disclosuresOpenByDefault === true &&
+      entries.some((entry) => entry.itemType !== "reasoning"));
   const timelineEntries = timelineRowEntries(input);
   const embeddedResultRunIds = new Set<RunId>();
   for (const entry of timelineEntries) {
@@ -2184,7 +2193,7 @@ export function deriveMessagesTimelineRows(
   const collapsedEntryIds = new Set(turnGroups?.completedWakeIds);
   const collapsedFoldMemberIds = new Set<string>();
   for (const fold of foldsByAnchorEntryId.values()) {
-    if (!input.expandedRunIds?.has(fold.runId)) {
+    if (!isDisclosureOpen(input.expandedRunIds, fold.runId)) {
       for (const entryId of fold.hiddenEntryIds) {
         collapsedEntryIds.add(entryId);
       }
@@ -2195,7 +2204,7 @@ export function deriveMessagesTimelineRows(
   }
   const collapsedSupersededEntryIds = new Set<string>();
   for (const fold of supersededFoldsByAnchorEntryId.values()) {
-    if (!input.expandedAttemptIds?.has(fold.attemptId)) {
+    if (!isDisclosureOpen(input.expandedAttemptIds, fold.attemptId)) {
       for (const entryId of fold.hiddenEntryIds) {
         collapsedSupersededEntryIds.add(entryId);
       }
@@ -2371,7 +2380,10 @@ export function deriveMessagesTimelineRows(
             entry: (latestRunningToolEntry ?? latestVisibleToolEntry).entry,
             groupedEntries: visibleActiveToolEntries.map((entry) => entry.entry),
             groupId,
-            expanded: input.expandedWorkGroupIds?.has(groupId) ?? false,
+            expanded: isWorkGroupOpen(
+              groupId,
+              visibleActiveToolEntries.map((entry) => entry.entry),
+            ),
             active: latestToolKeepsActivityLive,
             ...(latestThoughtEntry ? { thought: latestThoughtEntry.entry } : {}),
           };
@@ -2523,7 +2535,7 @@ export function deriveMessagesTimelineRows(
 
     const turnFold = foldsByAnchorEntryId.get(timelineEntry.id);
     if (turnFold) {
-      const expanded = input.expandedRunIds?.has(turnFold.runId) ?? false;
+      const expanded = isDisclosureOpen(input.expandedRunIds, turnFold.runId);
       const deferredWorkItemIds = [...turnFold.entryIds].flatMap((entryId) => {
         const entry = timelineEntryById.get(entryId);
         return entry?.kind === "work" &&
@@ -2571,7 +2583,7 @@ export function deriveMessagesTimelineRows(
 
     const supersededFold = supersededFoldsByAnchorEntryId.get(timelineEntry.id);
     if (supersededFold) {
-      const expanded = input.expandedAttemptIds?.has(supersededFold.attemptId) ?? false;
+      const expanded = isDisclosureOpen(input.expandedAttemptIds, supersededFold.attemptId);
       nextRows.push({
         kind: "attempt-fold",
         deferredWorkItemIds: supersededFold.deferredWorkItemIds,
@@ -2733,7 +2745,7 @@ export function deriveMessagesTimelineRows(
         );
         if (latestActiveToolEntry !== undefined) {
           const groupId = workGroupId(timelineEntry.id);
-          const expanded = input.expandedWorkGroupIds?.has(groupId) ?? false;
+          const expanded = isWorkGroupOpen(groupId, visibleGroupedEntries);
           nextRows.push({
             kind: "work-live",
             id: `work-live:${timelineEntry.id}`,
@@ -2770,7 +2782,7 @@ export function deriveMessagesTimelineRows(
           });
         } else {
           const groupId = workGroupId(timelineEntry.id);
-          const expanded = input.expandedWorkGroupIds?.has(groupId) ?? false;
+          const expanded = isWorkGroupOpen(groupId, visibleGroupedEntries);
           const summaryKind = toolGroupSummaryKind(visibleGroupedEntries);
           const primarySourceEntry = visibleGroupedEntries.find(
             (entry) => entry.toolSource !== undefined,
@@ -3066,8 +3078,8 @@ export function deriveMessagesTimelineRows(
     const failedGroupAnchor = latestToolFailed ? activeWorkAnchor : undefined;
     if (failedGroupAnchor) {
       const groupId = workGroupId(failedGroupAnchor.id);
-      const expanded = input.expandedWorkGroupIds?.has(groupId) ?? false;
       const groupedEntries = visibleActiveToolEntries.map((entry) => entry.entry);
+      const expanded = isWorkGroupOpen(groupId, groupedEntries);
       nextRows.push({
         kind: "thinking",
         id: LIVE_ACTIVITY_ROW_ID,
