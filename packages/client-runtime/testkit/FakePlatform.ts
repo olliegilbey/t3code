@@ -729,6 +729,7 @@ export const makeFakePlatform = Effect.fn("ClientTestkit.makeFakePlatform")(func
             Effect.sync(() => {
               disconnectCalls.push(target);
             }),
+          cancelSetup: () => Effect.void,
         }),
       ),
     );
