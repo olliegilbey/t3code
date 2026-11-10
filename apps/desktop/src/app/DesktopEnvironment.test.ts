@@ -97,4 +97,14 @@ describe("DesktopEnvironment", () => {
       assert.equal(environment.appDataDirectory, "/home/alice/.config");
     }),
   );
+
+  it.effect("reads the profile folder name from T3CODE_DESKTOP_PROFILE", () =>
+    Effect.gen(function* () {
+      const named = yield* makeEnvironment({}, { T3CODE_DESKTOP_PROFILE: " t3code-terminal " });
+      const unnamed = yield* makeEnvironment();
+
+      assert.deepStrictEqual(named.userDataProfile, Option.some("t3code-terminal"));
+      assert.deepStrictEqual(unnamed.userDataProfile, Option.none());
+    }),
+  );
 });
