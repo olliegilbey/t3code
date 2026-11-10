@@ -19,6 +19,7 @@ import {
   type ThemeDefinition,
 } from "./themePalette";
 import type { ThemeSyntax } from "@t3tools/shared/themePalettes";
+import { extractTerminalPalette, rememberTerminalPalette } from "./terminalPalette";
 
 type VsCodeRgba = { r: number; g: number; b: number; a: number };
 type VsCodeRgb = { r: number; g: number; b: number };
@@ -485,7 +486,7 @@ export function parseVsCodeThemeFile(value: unknown): ThemeDefinition {
     canvas,
     solidOver(canvas, "editor.foreground", "foreground"),
   );
-  return parseThemeFile({
+  const theme = parseThemeFile({
     version: THEME_FILE_VERSION,
     ...(isReservedThemeId(generatedId) ? { id: `${generatedId}-vscode` } : {}),
     name,
@@ -493,6 +494,8 @@ export function parseVsCodeThemeFile(value: unknown): ThemeDefinition {
     colors: { ...derived, ...overrides },
     ...(syntax ? { syntax: { [appearance]: syntax } } : {}),
   });
+  rememberTerminalPalette(theme.colors, extractTerminalPalette(value));
+  return theme;
 }
 
 export function pairVsCodeThemes(
