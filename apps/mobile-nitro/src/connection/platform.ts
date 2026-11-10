@@ -200,6 +200,9 @@ const layerCapabilities = Layer.succeedContext(
         disconnect: Effect.fn("ClientCapabilities.SshEnvironmentGateway.disconnect")(
           () => Effect.void,
         ),
+        cancelSetup: Effect.fn("ClientCapabilities.SshEnvironmentGateway.cancelSetup")(
+          () => Effect.void,
+        ),
       }),
     ),
   ),
