@@ -73,11 +73,7 @@ import {
 import type { SidebarThreadSummary } from "../types";
 import { formatWorktreePathForDisplay } from "../worktreeCleanup";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
-import {
-  PULL_REQUEST_STATE_PRESENTATION,
-  PullRequestGlyph,
-  type PullRequestGlyphIcon,
-} from "./pullRequest/pullRequestIcons";
+import { PullRequestGlyph, type PullRequestGlyphIcon } from "./pullRequest/pullRequestIcons";
 import { resolvePullRequestState } from "./pullRequest/pullRequestPresentation";
 import { ThreadDetailsIssueRows } from "./chat/ThreadDetailsIssueRows";
 import { IssueGlyph, issueStatePresentation } from "./issue/issuePresentation";
@@ -256,166 +252,11 @@ export interface ThreadPullRequestBadgePresentation {
   readonly Icon: PullRequestGlyphIcon;
   readonly toneClassName: string;
   readonly label: string;
-  readonly text: string | number;
+  readonly number: number;
+  readonly others: number;
 }
 
 type PullRequestBadgeState = ThreadPullRequestBadge["state"];
-
-function stackBadgeLabel(
-  state: PullRequestBadgeState,
-  count: number,
-  term: ChangeRequestTermKind,
-  resolve: MessageResolver,
-): string {
-  switch (state) {
-    case "open":
-      return resolve(
-        msg`${plural(
-          { count },
-          {
-            one: part`Stack of ${{ count }} ${select(
-              { term },
-              {
-                mr: "merge requests",
-                cr: "change requests",
-                other: "pull requests",
-              },
-            )}, open`,
-            other: part`Stack of ${{ count }} ${select(
-              { term },
-              {
-                mr: "merge requests",
-                cr: "change requests",
-                other: "pull requests",
-              },
-            )}, open`,
-          },
-        )}`,
-      );
-    case "draft":
-      return resolve(
-        msg`${plural(
-          { count },
-          {
-            one: part`Stack of ${{ count }} ${select(
-              { term },
-              {
-                mr: "merge requests",
-                cr: "change requests",
-                other: "pull requests",
-              },
-            )}, draft`,
-            other: part`Stack of ${{ count }} ${select(
-              { term },
-              {
-                mr: "merge requests",
-                cr: "change requests",
-                other: "pull requests",
-              },
-            )}, draft`,
-          },
-        )}`,
-      );
-    case "closed":
-      return resolve(
-        msg`${plural(
-          { count },
-          {
-            one: part`Stack of ${{ count }} ${select(
-              { term },
-              {
-                mr: "merge requests",
-                cr: "change requests",
-                other: "pull requests",
-              },
-            )}, closed`,
-            other: part`Stack of ${{ count }} ${select(
-              { term },
-              {
-                mr: "merge requests",
-                cr: "change requests",
-                other: "pull requests",
-              },
-            )}, closed`,
-          },
-        )}`,
-      );
-    case "merged":
-      return resolve(
-        msg`${plural(
-          { count },
-          {
-            one: part`Stack of ${{ count }} ${select(
-              { term },
-              {
-                mr: "merge requests",
-                cr: "change requests",
-                other: "pull requests",
-              },
-            )}, merged`,
-            other: part`Stack of ${{ count }} ${select(
-              { term },
-              {
-                mr: "merge requests",
-                cr: "change requests",
-                other: "pull requests",
-              },
-            )}, merged`,
-          },
-        )}`,
-      );
-  }
-}
-
-function moreLinkedBadgeLabel(
-  state: PullRequestBadgeState,
-  tooltip: string,
-  others: number,
-  resolve: MessageResolver,
-): string {
-  switch (state) {
-    case "open":
-      return resolve(
-        msg`${plural(
-          { others },
-          {
-            one: part`${{ tooltip }}, and ${{ others }} more linked; overall open`,
-            other: part`${{ tooltip }}, and ${{ others }} more linked; overall open`,
-          },
-        )}`,
-      );
-    case "draft":
-      return resolve(
-        msg`${plural(
-          { others },
-          {
-            one: part`${{ tooltip }}, and ${{ others }} more linked; overall draft`,
-            other: part`${{ tooltip }}, and ${{ others }} more linked; overall draft`,
-          },
-        )}`,
-      );
-    case "closed":
-      return resolve(
-        msg`${plural(
-          { others },
-          {
-            one: part`${{ tooltip }}, and ${{ others }} more linked; overall closed`,
-            other: part`${{ tooltip }}, and ${{ others }} more linked; overall closed`,
-          },
-        )}`,
-      );
-    case "merged":
-      return resolve(
-        msg`${plural(
-          { others },
-          {
-            one: part`${{ tooltip }}, and ${{ others }} more linked; overall merged`,
-            other: part`${{ tooltip }}, and ${{ others }} more linked; overall merged`,
-          },
-        )}`,
-      );
-  }
-}
 
 function prStatusLabels(
   state: PullRequestBadgeState,
@@ -477,23 +318,8 @@ function resolveThreadPullRequestBadgePresentation(
   },
   resolve: MessageResolver = m,
 ): ThreadPullRequestBadgePresentation | null {
-  const terminology = changeRequestTerminologyForUrl(url);
-  if (badge?.kind === "stack") {
-    const aggregate = PULL_REQUEST_STATE_PRESENTATION[badge.state];
-    return {
-      Icon: PullRequestGlyph.stack,
-      toneClassName: aggregate.toneClassName,
-      label: stackBadgeLabel(
-        badge.state,
-        badge.layers,
-        changeRequestTermKind(terminology),
-        resolve,
-      ),
-      text: badge.layers,
-    };
-  }
   if (number === undefined || url === undefined) return null;
-
+  const terminology = changeRequestTerminologyForUrl(url);
   const tooltip =
     status?.tooltip ??
     resolve(
@@ -506,20 +332,43 @@ function resolveThreadPullRequestBadgePresentation(
         },
       )} #${{ number }}, status pending`,
     );
-  if (badge?.kind === "pull-request" && badge.others > 0) {
-    const aggregate = PULL_REQUEST_STATE_PRESENTATION[badge.state];
-    return {
-      Icon: aggregate.Icon,
-      toneClassName: aggregate.toneClassName,
-      label: moreLinkedBadgeLabel(badge.state, tooltip, badge.others, resolve),
-      text: `+${badge.others + 1}`,
-    };
-  }
+  const others = badge === null ? 0 : badge.kind === "stack" ? badge.layers - 1 : badge.others;
   return {
-    Icon: status?.Icon ?? PullRequestGlyph.pullRequest,
+    Icon:
+      badge?.kind === "stack"
+        ? PullRequestGlyph.stack
+        : (status?.Icon ?? PullRequestGlyph.pullRequest),
     toneClassName: status?.colorClass ?? "text-muted-foreground",
-    label: tooltip,
-    text: number,
+    label:
+      badge?.kind === "stack"
+        ? resolve(
+            msg`${plural(
+              { count: badge.layers },
+              {
+                one: part`${{ tooltip }}, in a stack of ${{ count: badge.layers }} ${select(
+                  { term: changeRequestTermKind(terminology) },
+                  { mr: "merge requests", cr: "change requests", other: "pull requests" },
+                )}`,
+                other: part`${{ tooltip }}, in a stack of ${{ count: badge.layers }} ${select(
+                  { term: changeRequestTermKind(terminology) },
+                  { mr: "merge requests", cr: "change requests", other: "pull requests" },
+                )}`,
+              },
+            )}`,
+          )
+        : others > 0
+          ? resolve(
+              msg`${plural(
+                { others },
+                {
+                  one: part`${{ tooltip }}, and ${{ others }} more linked`,
+                  other: part`${{ tooltip }}, and ${{ others }} more linked`,
+                },
+              )}`,
+            )
+          : tooltip,
+    number,
+    others,
   };
 }
 
@@ -626,7 +475,8 @@ function PullRequestBadge({
       control={control}
       Icon={presentation.Icon}
       toneClassName={presentation.toneClassName}
-      text={presentation.text}
+      text={presentation.number}
+      others={presentation.others}
       side={side}
     >
       {pullRequests.some((link) => link.source !== "stack-dismissed") ? (
@@ -660,6 +510,7 @@ function ThreadLinkBadge({
   toneClassName,
   text,
   capText = true,
+  others = 0,
   side = "top",
   children,
 }: {
@@ -669,6 +520,7 @@ function ThreadLinkBadge({
   text: string | number;
   /** Issue keys show in full; they are what tells neighbouring issues apart. */
   capText?: boolean | undefined;
+  others?: number;
   side?: ThreadLinkBadgeSide | undefined;
   children: ReactNode;
 }) {
@@ -691,6 +543,7 @@ function ThreadLinkBadge({
       <span className={cn("contents font-normal text-xs tabular-nums", toneClassName)}>
         <Icon aria-hidden className="size-3 shrink-0" />
         <span className={cn("truncate", capText && "max-w-16")}>{text}</span>
+        {others > 0 ? <span className="text-secondary-label">+{others}</span> : null}
       </span>
     </SharedTooltipTrigger>
   );
@@ -1426,14 +1279,7 @@ export function ThreadSearchPullRequestNumber({
     m,
   );
   if (presentation === null) return null;
-  const aggregate = badge !== null && (badge.kind === "stack" || badge.others > 0);
-  const state = aggregate
-    ? badge.state
-    : pr === null
-      ? null
-      : pr.state === "open" && pr.isDraft
-        ? "draft"
-        : pr.state;
+  const state = pr === null ? null : pr.state === "open" && pr.isDraft ? "draft" : pr.state;
   return (
     <span
       aria-label={presentation.label}
@@ -1446,7 +1292,10 @@ export function ThreadSearchPullRequestNumber({
     >
       {/* text-current opts out of the command palette's muted icon color. */}
       <presentation.Icon aria-hidden className="size-3 shrink-0 text-current" />
-      <span>{presentation.text}</span>
+      <span>{presentation.number}</span>
+      {presentation.others > 0 ? (
+        <span className="text-secondary-label">+{presentation.others}</span>
+      ) : null}
     </span>
   );
 }

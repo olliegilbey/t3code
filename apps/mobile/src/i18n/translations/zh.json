@@ -9833,160 +9833,36 @@
       }
     ]
   ],
-  "8ecfa2d0860e1232": [
+  "877ba665780ce922": [
     [
-      "term",
-      "select",
+      "count",
+      "plural",
       {
-        "cr": [
-          [
-            "count",
-            "plural",
-            {
-              "other": [
-                "堆叠中有 ",
-                ["count"],
-                " 个 change request，",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "草稿",
-                    "merged": "已合并",
-                    "open": "开放",
-                    "other": "已关闭",
-                    "pending": "状态待定"
-                  }
-                ]
-              ]
-            }
-          ]
-        ],
-        "mr": [
-          [
-            "count",
-            "plural",
-            {
-              "other": [
-                "堆叠中有 ",
-                ["count"],
-                " 个 MR，",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "草稿",
-                    "merged": "已合并",
-                    "open": "开放",
-                    "other": "已关闭",
-                    "pending": "状态待定"
-                  }
-                ]
-              ]
-            }
-          ]
-        ],
         "other": [
+          ["shown"],
+          "，位于 ",
+          ["count"],
+          " 个 ",
           [
-            "count",
-            "plural",
+            "term",
+            "select",
             {
-              "other": [
-                "堆叠中有 ",
-                ["count"],
-                " 个 PR，",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "草稿",
-                    "merged": "已合并",
-                    "open": "开放",
-                    "other": "已关闭",
-                    "pending": "状态待定"
-                  }
-                ]
-              ]
+              "cr": "change request",
+              "mr": "MR",
+              "other": "PR"
             }
-          ]
+          ],
+          " 的堆叠中"
         ]
       }
     ]
   ],
-  "dfcd30bae1af67d3": [
+  "743d5c743faab220": [
     [
-      "term",
-      "select",
+      "others",
+      "plural",
       {
-        "cr": [
-          [
-            "count",
-            "plural",
-            {
-              "other": [
-                ["count"],
-                " 个已关联的 change request，整体",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "草稿",
-                    "merged": "已合并",
-                    "open": "开放",
-                    "other": "已关闭",
-                    "pending": "状态待定"
-                  }
-                ]
-              ]
-            }
-          ]
-        ],
-        "mr": [
-          [
-            "count",
-            "plural",
-            {
-              "other": [
-                ["count"],
-                " 个已关联的 MR，整体",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "草稿",
-                    "merged": "已合并",
-                    "open": "开放",
-                    "other": "已关闭",
-                    "pending": "状态待定"
-                  }
-                ]
-              ]
-            }
-          ]
-        ],
-        "other": [
-          [
-            "count",
-            "plural",
-            {
-              "other": [
-                ["count"],
-                " 个已关联的 PR，整体",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "草稿",
-                    "merged": "已合并",
-                    "open": "开放",
-                    "other": "已关闭",
-                    "pending": "状态待定"
-                  }
-                ]
-              ]
-            }
-          ]
-        ]
+        "other": [["shown"], "，另有 ", ["others"], " 个已关联"]
       }
     ]
   ],

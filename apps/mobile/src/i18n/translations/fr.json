@@ -10734,247 +10734,51 @@
       }
     ]
   ],
-  "8ecfa2d0860e1232": [
+  "877ba665780ce922": [
     [
-      "term",
-      "select",
+      "count",
+      "plural",
       {
-        "cr": [
+        "one": [
+          ["shown"],
+          ", dans une pile de ",
+          ["count"],
+          " ",
           [
-            "count",
-            "plural",
+            "term",
+            "select",
             {
-              "one": [
-                ["count"],
-                " demande de modification dans la pile, ",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "brouillon",
-                    "merged": "fusionnée",
-                    "open": "ouverte",
-                    "other": "fermée",
-                    "pending": "statut en attente"
-                  }
-                ]
-              ],
-              "other": [
-                ["count"],
-                " demandes de modification dans la pile, ",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "brouillons",
-                    "merged": "fusionnées",
-                    "open": "ouvertes",
-                    "other": "fermées",
-                    "pending": "statut en attente"
-                  }
-                ]
-              ]
-            }
-          ]
-        ],
-        "mr": [
-          [
-            "count",
-            "plural",
-            {
-              "one": [
-                ["count"],
-                " merge request dans la pile, ",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "brouillon",
-                    "merged": "fusionnée",
-                    "open": "ouverte",
-                    "other": "fermée",
-                    "pending": "statut en attente"
-                  }
-                ]
-              ],
-              "other": [
-                ["count"],
-                " merge requests dans la pile, ",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "brouillons",
-                    "merged": "fusionnées",
-                    "open": "ouvertes",
-                    "other": "fermées",
-                    "pending": "statut en attente"
-                  }
-                ]
-              ]
+              "cr": "demandes de modification",
+              "mr": "merge requests",
+              "other": "pull requests"
             }
           ]
         ],
         "other": [
+          ["shown"],
+          ", dans une pile de ",
+          ["count"],
+          " ",
           [
-            "count",
-            "plural",
+            "term",
+            "select",
             {
-              "one": [
-                ["count"],
-                " pull request dans la pile, ",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "brouillon",
-                    "merged": "fusionnée",
-                    "open": "ouverte",
-                    "other": "fermée",
-                    "pending": "statut en attente"
-                  }
-                ]
-              ],
-              "other": [
-                ["count"],
-                " pull requests dans la pile, ",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "brouillons",
-                    "merged": "fusionnées",
-                    "open": "ouvertes",
-                    "other": "fermées",
-                    "pending": "statut en attente"
-                  }
-                ]
-              ]
+              "cr": "demandes de modification",
+              "mr": "merge requests",
+              "other": "pull requests"
             }
           ]
         ]
       }
     ]
   ],
-  "dfcd30bae1af67d3": [
+  "743d5c743faab220": [
     [
-      "term",
-      "select",
+      "others",
+      "plural",
       {
-        "cr": [
-          [
-            "count",
-            "plural",
-            {
-              "one": [
-                ["count"],
-                " demande de modification associée, globalement ",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "brouillon",
-                    "merged": "fusionné",
-                    "open": "ouvert",
-                    "other": "fermé",
-                    "pending": "statut en attente"
-                  }
-                ]
-              ],
-              "other": [
-                ["count"],
-                " demandes de modification associées, globalement ",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "brouillon",
-                    "merged": "fusionné",
-                    "open": "ouvert",
-                    "other": "fermé",
-                    "pending": "statut en attente"
-                  }
-                ]
-              ]
-            }
-          ]
-        ],
-        "mr": [
-          [
-            "count",
-            "plural",
-            {
-              "one": [
-                ["count"],
-                " merge request associée, globalement ",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "brouillon",
-                    "merged": "fusionné",
-                    "open": "ouvert",
-                    "other": "fermé",
-                    "pending": "statut en attente"
-                  }
-                ]
-              ],
-              "other": [
-                ["count"],
-                " merge requests associées, globalement ",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "brouillon",
-                    "merged": "fusionné",
-                    "open": "ouvert",
-                    "other": "fermé",
-                    "pending": "statut en attente"
-                  }
-                ]
-              ]
-            }
-          ]
-        ],
-        "other": [
-          [
-            "count",
-            "plural",
-            {
-              "one": [
-                ["count"],
-                " pull request associée, globalement ",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "brouillon",
-                    "merged": "fusionné",
-                    "open": "ouvert",
-                    "other": "fermé",
-                    "pending": "statut en attente"
-                  }
-                ]
-              ],
-              "other": [
-                ["count"],
-                " pull requests associées, globalement ",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "brouillon",
-                    "merged": "fusionné",
-                    "open": "ouvert",
-                    "other": "fermé",
-                    "pending": "statut en attente"
-                  }
-                ]
-              ]
-            }
-          ]
-        ]
+        "one": [["shown"], ", et ", ["others"], " autre associée"],
+        "other": [["shown"], ", et ", ["others"], " autres associées"]
       }
     ]
   ],

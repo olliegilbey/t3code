@@ -10710,247 +10710,51 @@
       }
     ]
   ],
-  "8ecfa2d0860e1232": [
+  "877ba665780ce922": [
     [
-      "term",
-      "select",
+      "count",
+      "plural",
       {
-        "cr": [
+        "one": [
+          ["shown"],
+          ", in einem Stack aus ",
+          ["count"],
+          " ",
           [
-            "count",
-            "plural",
+            "term",
+            "select",
             {
-              "one": [
-                ["count"],
-                " Änderungsanfrage im Stack, ",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "Entwurf",
-                    "merged": "gemergt",
-                    "open": "offen",
-                    "other": "geschlossen",
-                    "pending": "Status ausstehend"
-                  }
-                ]
-              ],
-              "other": [
-                ["count"],
-                " Änderungsanfragen im Stack, ",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "Entwurf",
-                    "merged": "gemergt",
-                    "open": "offen",
-                    "other": "geschlossen",
-                    "pending": "Status ausstehend"
-                  }
-                ]
-              ]
-            }
-          ]
-        ],
-        "mr": [
-          [
-            "count",
-            "plural",
-            {
-              "one": [
-                ["count"],
-                " Merge Request im Stack, ",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "Entwurf",
-                    "merged": "gemergt",
-                    "open": "offen",
-                    "other": "geschlossen",
-                    "pending": "Status ausstehend"
-                  }
-                ]
-              ],
-              "other": [
-                ["count"],
-                " Merge Requests im Stack, ",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "Entwurf",
-                    "merged": "gemergt",
-                    "open": "offen",
-                    "other": "geschlossen",
-                    "pending": "Status ausstehend"
-                  }
-                ]
-              ]
+              "cr": "Änderungsanfrage",
+              "mr": "Merge Request",
+              "other": "Pull Request"
             }
           ]
         ],
         "other": [
+          ["shown"],
+          ", in einem Stack aus ",
+          ["count"],
+          " ",
           [
-            "count",
-            "plural",
+            "term",
+            "select",
             {
-              "one": [
-                ["count"],
-                " Pull Request im Stack, ",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "Entwurf",
-                    "merged": "gemergt",
-                    "open": "offen",
-                    "other": "geschlossen",
-                    "pending": "Status ausstehend"
-                  }
-                ]
-              ],
-              "other": [
-                ["count"],
-                " Pull Requests im Stack, ",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "Entwurf",
-                    "merged": "gemergt",
-                    "open": "offen",
-                    "other": "geschlossen",
-                    "pending": "Status ausstehend"
-                  }
-                ]
-              ]
+              "cr": "Änderungsanfragen",
+              "mr": "Merge Requests",
+              "other": "Pull Requests"
             }
           ]
         ]
       }
     ]
   ],
-  "dfcd30bae1af67d3": [
+  "743d5c743faab220": [
     [
-      "term",
-      "select",
+      "others",
+      "plural",
       {
-        "cr": [
-          [
-            "count",
-            "plural",
-            {
-              "one": [
-                ["count"],
-                " verknüpfte Änderungsanfrage, insgesamt ",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "Entwurf",
-                    "merged": "gemergt",
-                    "open": "offen",
-                    "other": "geschlossen",
-                    "pending": "Status ausstehend"
-                  }
-                ]
-              ],
-              "other": [
-                ["count"],
-                " verknüpfte Änderungsanfragen, insgesamt ",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "Entwurf",
-                    "merged": "gemergt",
-                    "open": "offen",
-                    "other": "geschlossen",
-                    "pending": "Status ausstehend"
-                  }
-                ]
-              ]
-            }
-          ]
-        ],
-        "mr": [
-          [
-            "count",
-            "plural",
-            {
-              "one": [
-                ["count"],
-                " verknüpfter Merge Request, insgesamt ",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "Entwurf",
-                    "merged": "gemergt",
-                    "open": "offen",
-                    "other": "geschlossen",
-                    "pending": "Status ausstehend"
-                  }
-                ]
-              ],
-              "other": [
-                ["count"],
-                " verknüpfte Merge Requests, insgesamt ",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "Entwurf",
-                    "merged": "gemergt",
-                    "open": "offen",
-                    "other": "geschlossen",
-                    "pending": "Status ausstehend"
-                  }
-                ]
-              ]
-            }
-          ]
-        ],
-        "other": [
-          [
-            "count",
-            "plural",
-            {
-              "one": [
-                ["count"],
-                " verknüpfter Pull Request, insgesamt ",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "Entwurf",
-                    "merged": "gemergt",
-                    "open": "offen",
-                    "other": "geschlossen",
-                    "pending": "Status ausstehend"
-                  }
-                ]
-              ],
-              "other": [
-                ["count"],
-                " verknüpfte Pull Requests, insgesamt ",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "Entwurf",
-                    "merged": "gemergt",
-                    "open": "offen",
-                    "other": "geschlossen",
-                    "pending": "Status ausstehend"
-                  }
-                ]
-              ]
-            }
-          ]
-        ]
+        "one": [["shown"], " und ", ["others"], " weiterer verknüpft"],
+        "other": [["shown"], " und ", ["others"], " weitere verknüpft"]
       }
     ]
   ],
