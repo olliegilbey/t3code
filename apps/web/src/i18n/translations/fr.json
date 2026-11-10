@@ -8074,198 +8074,6 @@
   "54fccb6e1ebbd42a": [["label"], " :"],
   "3e597ec938e7551b": "Vous :",
   "a1fbf2422c588292": "Agent :",
-  "c8e177b9b0598ec7": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          "Pile de ",
-          ["count"],
-          " ",
-          [
-            "term",
-            "select",
-            {
-              "cr": "demandes de modification",
-              "mr": "merge requests",
-              "other": "pull requests"
-            }
-          ],
-          ", ouverte"
-        ],
-        "other": [
-          "Pile de ",
-          ["count"],
-          " ",
-          [
-            "term",
-            "select",
-            {
-              "cr": "demandes de modification",
-              "mr": "merge requests",
-              "other": "pull requests"
-            }
-          ],
-          ", ouverte"
-        ]
-      }
-    ]
-  ],
-  "2278f65910506846": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          "Pile de ",
-          ["count"],
-          " ",
-          [
-            "term",
-            "select",
-            {
-              "cr": "demandes de modification",
-              "mr": "merge requests",
-              "other": "pull requests"
-            }
-          ],
-          ", brouillon"
-        ],
-        "other": [
-          "Pile de ",
-          ["count"],
-          " ",
-          [
-            "term",
-            "select",
-            {
-              "cr": "demandes de modification",
-              "mr": "merge requests",
-              "other": "pull requests"
-            }
-          ],
-          ", brouillon"
-        ]
-      }
-    ]
-  ],
-  "dc79281c33ab3e2a": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          "Pile de ",
-          ["count"],
-          " ",
-          [
-            "term",
-            "select",
-            {
-              "cr": "demandes de modification",
-              "mr": "merge requests",
-              "other": "pull requests"
-            }
-          ],
-          ", fermée"
-        ],
-        "other": [
-          "Pile de ",
-          ["count"],
-          " ",
-          [
-            "term",
-            "select",
-            {
-              "cr": "demandes de modification",
-              "mr": "merge requests",
-              "other": "pull requests"
-            }
-          ],
-          ", fermée"
-        ]
-      }
-    ]
-  ],
-  "4f49577c70e87d24": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [
-          "Pile de ",
-          ["count"],
-          " ",
-          [
-            "term",
-            "select",
-            {
-              "cr": "demandes de modification",
-              "mr": "merge requests",
-              "other": "pull requests"
-            }
-          ],
-          ", fusionnée"
-        ],
-        "other": [
-          "Pile de ",
-          ["count"],
-          " ",
-          [
-            "term",
-            "select",
-            {
-              "cr": "demandes de modification",
-              "mr": "merge requests",
-              "other": "pull requests"
-            }
-          ],
-          ", fusionnée"
-        ]
-      }
-    ]
-  ],
-  "6b76175b7c5c7080": [
-    [
-      "others",
-      "plural",
-      {
-        "one": [["tooltip"], ", et ", ["others"], " autre associée ; globalement ouvert"],
-        "other": [["tooltip"], ", et ", ["others"], " autres associées ; globalement ouvert"]
-      }
-    ]
-  ],
-  "0e697d50e6e5b9ae": [
-    [
-      "others",
-      "plural",
-      {
-        "one": [["tooltip"], ", et ", ["others"], " autre associée ; globalement brouillon"],
-        "other": [["tooltip"], ", et ", ["others"], " autres associées ; globalement brouillon"]
-      }
-    ]
-  ],
-  "4cbc54dbe086dd0b": [
-    [
-      "others",
-      "plural",
-      {
-        "one": [["tooltip"], ", et ", ["others"], " autre associée ; globalement fermé"],
-        "other": [["tooltip"], ", et ", ["others"], " autres associées ; globalement fermé"]
-      }
-    ]
-  ],
-  "72d4dd9bec240b93": [
-    [
-      "others",
-      "plural",
-      {
-        "one": [["tooltip"], ", et ", ["others"], " autre associée ; globalement fusionné"],
-        "other": [["tooltip"], ", et ", ["others"], " autres associées ; globalement fusionné"]
-      }
-    ]
-  ],
   "7c626c1b827282e6": [
     [
       "term",
@@ -8383,6 +8191,54 @@
     " #",
     ["number"],
     ", statut en attente"
+  ],
+  "47027ac211105f4e": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          ["tooltip"],
+          ", dans une pile de ",
+          ["count"],
+          " ",
+          [
+            "term",
+            "select",
+            {
+              "cr": "demandes de modification",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
+          ]
+        ],
+        "other": [
+          ["tooltip"],
+          ", dans une pile de ",
+          ["count"],
+          " ",
+          [
+            "term",
+            "select",
+            {
+              "cr": "demandes de modification",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
+          ]
+        ]
+      }
+    ]
+  ],
+  "bae78da205f2e187": [
+    [
+      "others",
+      "plural",
+      {
+        "one": [["tooltip"], ", et ", ["others"], " autre associée"],
+        "other": [["tooltip"], ", et ", ["others"], " autres associées"]
+      }
+    ]
   ],
   "07c842b71b071d03": [["tooltipLead"], " : ", ["title"]],
   "81a0a9e28d128393": "Processus du terminal en cours",
