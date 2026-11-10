@@ -280,6 +280,7 @@ import {
   type ComposerPromptHistoryPosition,
 } from "./composerPromptHistory";
 import { usePendingUserInputDraft } from "./usePendingThreadRequests";
+import type { ApprovalResponder } from "@t3tools/client-runtime/state/thread-requests";
 import type { PendingApproval, PendingUserInput } from "../../session-logic";
 import {
   composerRunsDraftLocally,
@@ -295,6 +296,10 @@ import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { Kbd } from "../ui/kbd";
 import { useSoftwareKeyboardOpen } from "../../hooks/useSoftwareKeyboardOpen";
 import { useStableCallback } from "../../hooks/useStableCallback";
+import { useActiveThreadRef } from "../../hooks/useActiveThreadRef";
+import { useAtomValue } from "@effect/atom-react";
+import { childThreadApprovalsAtom, threadEnvironment } from "../../state/threads";
+import { useAtomCommand } from "../../state/use-atom-command";
 import { usePanelAnimationSettings } from "../../panelAnimations";
 import {
   readEnvironmentScope,
@@ -332,6 +337,8 @@ import { ComposerControlsBar } from "./ComposerControlsBar";
 import { composerCommandKeyHandler } from "./composerCommandKey";
 import { promptSuggestionToAccept, usePromptSuggestion } from "./usePromptSuggestion";
 import { useFreshSessionArmed } from "./freshSessionArms";
+import { TerminalApprovalPrompt } from "./TerminalApprovalPrompt";
+import { useTerminalApprovalPrompt } from "./useTerminalApprovalPrompt";
 
 function consumePasteAsTextShortcut(deadline: { current: number }): boolean {
   const armed = Date.now() <= deadline.current;
@@ -458,6 +465,7 @@ export interface ChatComposerProps {
 
   activePendingApproval: PendingApproval | null;
   pendingApprovals: PendingApproval[];
+  onRespondToApproval: ApprovalResponder;
   onHeldRequestIdsChange: (requestIds: ReadonlySet<string>) => void;
   pendingUserInputs: PendingUserInput[];
   activePendingIsResponding: boolean;
@@ -600,6 +608,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     environmentUnavailable,
     activePendingApproval: incomingPendingApproval,
     pendingApprovals,
+    onRespondToApproval,
     onHeldRequestIdsChange,
     pendingUserInputs: incomingPendingUserInputs,
     activePendingIsResponding: incomingPendingIsResponding,
@@ -673,6 +682,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   });
   const primaryEnvironmentId = usePrimaryEnvironmentId();
   const composerDraftTargetKey = composerTargetKey(composerDraftTarget);
+  const childApprovals = useAtomValue(childThreadApprovalsAtom(useActiveThreadRef(activeThread)));
+  const respondToChildApproval = useAtomCommand(threadEnvironment.respondToApproval);
   const {
     heldRequestIds,
     onDraftChange: onTypingGuardDraftChange,
@@ -681,6 +692,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     onSend: onTypingGuardSend,
   } = useComposerTypingGuard(composerDraftTargetKey, [
     ...pendingApprovals.map((request) => request.requestId),
+    ...childApprovals.map((child) => child.approval.requestId),
     ...incomingPendingUserInputs.map((request) => request.requestId),
   ]);
   // A layout effect so the timeline never paints a held approval as answerable.
@@ -2569,8 +2581,46 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       );
     },
   });
+  const sendApprovalNoteStable = useStableCallback(() =>
+    submitComposer(
+      undefined,
+      resolveComposerDispatchMode({
+        running: phase === "running",
+        alternateModifier: false,
+        activeTurnDefault: "steer",
+        canSteer,
+      }),
+    ),
+  );
+  const terminalApproval = useTerminalApprovalPrompt({
+    approval: pendingUserInputs.length === 0 ? activePendingApproval : null,
+    pendingApprovals,
+    respondingRequestIds,
+    canOperate: canOperateThread,
+    prompt,
+    promptRef,
+    composerDraftTarget,
+    editorRef: composerEditorRef,
+    onRespondToApproval,
+    childApprovals:
+      pendingUserInputs.length === 0
+        ? childApprovals.filter((child) => !heldRequestIds.has(child.approval.requestId))
+        : [],
+    onRespondToChildApproval: (child, decision, feedback) =>
+      respondToChildApproval({
+        environmentId: child.thread.environmentId,
+        input: {
+          threadId: child.thread.threadId,
+          requestId: child.approval.requestId,
+          decision,
+          ...(feedback === undefined ? {} : { feedback }),
+        },
+      }),
+    sendNote: sendApprovalNoteStable,
+  });
   const handleSubmitMessage = (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
+    if (terminalApproval.onSubmit()) return;
     const running = phase === "running" || phase === "connecting";
     const alternateModifier = isMacPlatform(navigator.platform) ? event.metaKey : event.ctrlKey;
     submitComposer(
@@ -2693,6 +2743,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   );
 
   const onComposerCommandKey = (key: string, event: KeyboardEvent, isTaskItem?: boolean) => {
+    if (terminalApproval.onKey(key, event)) return true;
     if (key === "Escape" && composerSendHeld && !event.isComposing) {
       cancelHeldSend();
       return true;
@@ -2729,8 +2780,11 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       resolveActiveComposerTrigger,
       readComposerSnapshot,
       applyPromptReplacement,
-      submitComposer: (event, mode, intent) =>
-        submitComposer(event, mode, intent, { fromShortcut: true }),
+      // A send while a request is shown answers it, with the text as the reason.
+      submitComposer: (submitEvent, dispatchMode, submissionIntent) => {
+        if (!terminalApproval.onSubmit())
+          submitComposer(submitEvent, dispatchMode, submissionIntent, { fromShortcut: true });
+      },
       promptSuggestion: offeredPromptSuggestion,
       dismissPromptSuggestion,
     })(key, event, isTaskItem);
@@ -3954,9 +4008,14 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       <ComposerBanner.Dock>
         <ComposerBanner.Column>
           <ComposerBannerStack items={shelfItems} />
-          {showComposerTopDrawer ? (
+          {showComposerTopDrawer || terminalApproval.view ? (
             <ComposerBanner.Attachment>
-              <ComposerBanner.Root data-chat-composer-top-drawer="true" variant="info">
+              <ComposerBanner.Root
+                data-chat-composer-top-drawer="true"
+                variant={
+                  pendingUserInputs.length === 0 && terminalApproval.view ? "warning" : "info"
+                }
+              >
                 {pendingUserInputs.length > 0 ? (
                   <ComposerPendingUserInputPanel
                     pendingUserInputs={pendingUserInputs}
@@ -3973,6 +4032,13 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     onToggleOption={onSelectActivePendingUserInputOption}
                     onAdvance={onAdvanceActivePendingUserInput}
                     onDismiss={onDismissActivePendingUserInput}
+                  />
+                ) : terminalApproval.view ? (
+                  <TerminalApprovalPrompt
+                    {...terminalApproval.view}
+                    disabled={terminalApproval.disabled}
+                    onRun={terminalApproval.onRun}
+                    onFocusComposer={terminalApproval.focusComposer}
                   />
                 ) : null}
               </ComposerBanner.Root>
@@ -4216,7 +4282,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     onCitationDraftSave={saveCitationDraftToPromptStable}
                     onPaste={onComposerPasteStable}
                     placeholder={
-                      isComposerApprovalState
+                      terminalApproval.placeholder ??
+                      (isComposerApprovalState
                         ? activePendingApproval?.supportsFeedback
                           ? gt`Send feedback to decline this request`
                           : gt`Send a message to decline and redirect the agent`
@@ -4230,7 +4297,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                             ? gt`Choose a project above to start a thread`
                             : showProviderUnavailable
                               ? gt`Enable a provider in Settings to send a message`
-                              : (offeredPromptSuggestion ?? m(DEFAULT_COMPOSER_PLACEHOLDER))
+                              : (offeredPromptSuggestion ?? m(DEFAULT_COMPOSER_PLACEHOLDER)))
                     }
                     placeholderSuffix={
                       offeredPromptSuggestion !== null ? (

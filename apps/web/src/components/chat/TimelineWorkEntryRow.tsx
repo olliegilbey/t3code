@@ -27,6 +27,7 @@ import {
   threadReadTarget,
   turnItemNeedsDetailFetch,
 } from "@t3tools/client-runtime/work-log/item-detail";
+import { commandDisplayText } from "@t3tools/client-runtime/work-log/command-label";
 import { claudeSkillInvocation } from "@t3tools/shared/toolActivity";
 import { msg, T, useGT, useMessages, Var, select, part } from "gt-react";
 import { memo, use, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
@@ -72,6 +73,8 @@ import {
   type TimelineWorkEntry,
 } from "./timelineRowContext";
 import { MESSAGE_HEADING_LEVEL, TimelineRowTimestamp } from "./TimelineRowParts";
+import { ShellCommandText } from "./ShellCommandText";
+import { useTerminalMode } from "../../terminalMode";
 import {
   failedToolIconClassName,
   toolIconAcceptsTint,
@@ -374,6 +377,8 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
       ? notificationChildThreadId(workEntry.projectedItem.item.source)
       : undefined;
   const groupView = use(WorkGroupViewCtx);
+  // Terminal mode opens tool groups, so a thought there stays a label until it is clicked.
+  const foldThought = useTerminalMode();
   const expandedEntries =
     groupView?.state.expandedEntries ?? ctx.workGroupViewState.expandedEntries;
   const [expanded, setExpanded] = useState(() => expandedEntries.has(workEntry.id));
@@ -392,7 +397,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
     ? getQuestionTextPreview(workEntry.questionAnswer)
     : "";
   const previewText =
-    isReasoning && expanded
+    isReasoning && (expanded || foldThought)
       ? workEntry.toolLifecycleStatus === "inProgress"
         ? gt`Thinking`
         : gt`Thought`
@@ -632,6 +637,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
       data-work-entry-id={workEntry.id}
       data-v2-item-type={workEntry.projectedItem?.item.type}
       data-v2-item-visibility={workEntry.projectedItem?.visibility}
+      data-tool-status={showFailedIndicator ? "failed" : workEntry.toolLifecycleStatus}
       onClick={canExpandProjectedItem ? toggleExpanded : undefined}
       toggle={rowToggleProps}
       wrapLabel={wrapLabel}
@@ -674,7 +680,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
                 headingClass,
               )}
             >
-              {isReasoning && !expanded ? (
+              {isReasoning && !expanded && !foldThought ? (
                 <ChatMarkdown
                   inline
                   text={sliceThoughtPreviewSource(workEntry.detail ?? previewText)}
@@ -688,6 +694,8 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
                 />
               ) : threadLabel ? (
                 <ThreadReadLabel label={threadLabel} linked={ctx.threadRef !== null} />
+              ) : workEntry.command && previewText === commandDisplayText(workEntry.command) ? (
+                <ShellCommandText command={previewText} />
               ) : (
                 previewText
               )}
