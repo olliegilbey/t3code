@@ -46,6 +46,8 @@ export class DesktopEnvironment extends Context.Service<
     readonly homeDirectory: string;
     readonly appDataDirectory: string;
     readonly userDataDirectoryOverride: string | undefined;
+    /** The profile folder under appDataDirectory, when T3CODE_DESKTOP_PROFILE names one. */
+    readonly userDataProfile: Option.Option<string>;
     readonly baseDir: string;
     readonly configuredT3Home: Option.Option<string>;
     readonly stateDir: string;
@@ -203,6 +205,7 @@ const make = Effect.fn("desktop.environment.make")(function* (
     userDataDirectoryOverride: isDevelopment
       ? Option.getOrUndefined(config.userDataDirectoryOverride)
       : undefined,
+    userDataProfile: config.userDataProfile,
     baseDir,
     configuredT3Home: config.t3Home,
     stateDir,
