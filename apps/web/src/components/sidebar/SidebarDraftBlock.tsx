@@ -23,6 +23,7 @@ import { useTerminalLabelsByThreadKey } from "~/state/terminalSessions";
 import { resolveSidebarRowAccessibility, setFileDragActive } from "../Sidebar.logic";
 import { makeWorkspaceFileDropHandlers } from "../chat/workspaceFileDrop";
 import { ProjectFavicon, type ProjectFaviconProject } from "../ProjectFavicon";
+import { resolveProjectColor } from "../../projectIdentity";
 import {
   composerDraftHasUserContent,
   DraftId,
@@ -252,6 +253,7 @@ const SidebarDraftRow = memo(function SidebarDraftRow(props: {
               />
             ) : null}
             <span
+              data-project-color={props.project ? resolveProjectColor(props.project) : undefined}
               className="min-w-0 flex-1 truncate text-xs font-medium text-secondary-label"
               dir={props.projectDisplayName ? textDirection(props.projectDisplayName) : undefined}
             >
