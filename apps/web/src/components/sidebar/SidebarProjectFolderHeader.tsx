@@ -12,6 +12,7 @@ import { textDirection } from "~/textDirection";
 import { contextMenuSourceOf } from "../../contextMenuSource";
 import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
 import { useUiStateStore } from "../../uiStateStore";
+import { resolveProjectColor } from "../../projectIdentity";
 import { resolveSidebarFolderDot, resolveThreadLastVisitedAt } from "../Sidebar.logic";
 import { ProjectFavicon } from "../ProjectFavicon";
 import { Button } from "../ui/button";
@@ -147,6 +148,7 @@ export const SidebarProjectFolderHeader = memo(function SidebarProjectFolderHead
         <SharedTooltipTrigger
           render={
             <span
+              data-project-color={resolveProjectColor(group)}
               ref={(name) => {
                 if (name === null) return;
                 return observeResize(name, () =>
