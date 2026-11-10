@@ -3841,14 +3841,6 @@
   "54fccb6e1ebbd42a": [["label"], ":"],
   "3e597ec938e7551b": "あなた:",
   "a1fbf2422c588292": "エージェント:",
-  "c8e177b9b0598ec7": [["count", "plural", { "other": [["count"], " 件の", ["term", "select", { "cr": "変更リクエスト", "mr": "マージリクエスト", "other": "プルリクエスト" }], "のスタック、オープン"] }]],
-  "2278f65910506846": [["count", "plural", { "other": [["count"], " 件の", ["term", "select", { "cr": "変更リクエスト", "mr": "マージリクエスト", "other": "プルリクエスト" }], "のスタック、下書き"] }]],
-  "dc79281c33ab3e2a": [["count", "plural", { "other": [["count"], " 件の", ["term", "select", { "cr": "変更リクエスト", "mr": "マージリクエスト", "other": "プルリクエスト" }], "のスタック、クローズ"] }]],
-  "4f49577c70e87d24": [["count", "plural", { "other": [["count"], " 件の", ["term", "select", { "cr": "変更リクエスト", "mr": "マージリクエスト", "other": "プルリクエスト" }], "のスタック、マージ済み"] }]],
-  "6b76175b7c5c7080": [["others", "plural", { "other": [["tooltip"], "、他 ", ["others"], " 件をリンク済み。全体: オープン"] }]],
-  "0e697d50e6e5b9ae": [["others", "plural", { "other": [["tooltip"], "、他 ", ["others"], " 件をリンク済み。全体: 下書き"] }]],
-  "4cbc54dbe086dd0b": [["others", "plural", { "other": [["tooltip"], "、他 ", ["others"], " 件をリンク済み。全体: クローズ"] }]],
-  "72d4dd9bec240b93": [["others", "plural", { "other": [["tooltip"], "、他 ", ["others"], " 件をリンク済み。全体: マージ済み"] }]],
   "7c626c1b827282e6": [["term", "select", { "cr": "変更リクエストオープン", "mr": "MR オープン", "other": "PR オープン" }]],
   "67f48ea219837606": [["term", "select", { "cr": ["変更リクエスト #", ["number"], " - オープン"], "mr": ["MR #", ["number"], " - オープン"], "other": ["PR #", ["number"], " - オープン"] }]],
   "439345325a9ae520": [["term", "select", { "cr": "変更リクエスト下書き", "mr": "MR 下書き", "other": "PR 下書き" }]],
@@ -13088,5 +13080,7 @@
   "bb1270b2126e33f3": [["count"], " 個の環境"],
   "7411bdeb7cecff5d": [["environment"], " の他のクライアントをすべてサインアウトしますか？"],
   "a3ba97233cdeb61c": [["count"], " 個の環境で他のクライアントをすべてサインアウトしますか？"],
-  "5effc6199cade99e": ["他のマシンからのリンクは使えなくなります：", ["machines"], "。"]
+  "5effc6199cade99e": ["他のマシンからのリンクは使えなくなります：", ["machines"], "。"],
+  "47027ac211105f4e": [["count", "plural", { "other": [["tooltip"], "、", ["count"], " 件の", ["term", "select", { "cr": "変更リクエスト", "mr": "マージリクエスト", "other": "プルリクエスト" }], "のスタック内"] }]],
+  "bae78da205f2e187": [["others", "plural", { "other": [["tooltip"], "、他 ", ["others"], " 件をリンク済み"] }]]
 }
