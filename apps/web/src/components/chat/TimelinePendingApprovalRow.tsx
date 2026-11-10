@@ -99,7 +99,7 @@ export const TimelinePendingApprovalRow = memo(function TimelinePendingApprovalR
                 <T>Waiting for approval</T>
               </span>
               {onRespondToApproval ? (
-                <div className="flex flex-wrap items-center gap-2">
+                <div data-approval-actions className="flex flex-wrap items-center gap-2">
                   <ComposerPendingApprovalActions
                     requestId={approval.requestId}
                     disabled={!canOperateThread}

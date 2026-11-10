@@ -12,6 +12,7 @@ import {
   resolveThemeLabelCollisions,
   truncateThemeName,
 } from "./vscodeThemeImport";
+import { isTerminalAnsiColorKey } from "./terminalPalette";
 
 const OPEN_VSX_SEARCH_URL = "https://open-vsx.org/api/-/search";
 const MAX_VSIX_BYTES = 20 * 1024 * 1024;
@@ -341,7 +342,7 @@ function sanitizeThemeObject(value: Record<string, unknown>): Record<string, unk
   if (isRecord(value.colors)) {
     for (const [key, color] of Object.entries(value.colors)) {
       if (
-        USED_WORKBENCH_COLORS.has(key) &&
+        (USED_WORKBENCH_COLORS.has(key) || isTerminalAnsiColorKey(key)) &&
         typeof color === "string" &&
         color.length <= MAX_COLOR_VALUE_LENGTH
       ) {

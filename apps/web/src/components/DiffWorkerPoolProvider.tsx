@@ -7,6 +7,7 @@ import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react
 import { getRenderedAppearance, subscribeRenderedAppearance } from "../hooks/useTheme";
 import { resolveDiffThemeName } from "../lib/diffRendering";
 import { PREFERRED_HIGHLIGHTER } from "../lib/syntaxHighlighting";
+import { subscribeTerminalMode } from "../terminalMode";
 import { subscribeToThemeSyntax } from "../themePalette";
 
 export class DiffWorkerError extends Schema.TaggedError<DiffWorkerError>()("DiffWorkerError", {
@@ -74,11 +75,13 @@ function createDiffWorkerPool(poolSize: number) {
   );
   const unsubscribeAppearance = subscribeRenderedAppearance(() => applyDiffWorkerTheme(pool));
   const unsubscribeSyntax = subscribeToThemeSyntax(() => applyDiffWorkerTheme(pool));
+  const unsubscribeTerminalMode = subscribeTerminalMode(() => applyDiffWorkerTheme(pool));
   return {
     pool,
     unsubscribeTheme: () => {
       unsubscribeAppearance();
       unsubscribeSyntax();
+      unsubscribeTerminalMode();
     },
     consumers: 0,
     idleTimer: undefined,
