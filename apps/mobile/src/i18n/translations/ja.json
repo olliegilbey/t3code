@@ -5751,28 +5751,6 @@
       }
     ]
   ],
-  "8ecfa2d0860e1232": [
-    [
-      "term",
-      "select",
-      {
-        "cr": [["count", "plural", { "other": ["スタック内の変更リクエスト ", ["count"], " 件、", ["state", "select", { "draft": "下書き", "merged": "マージ済み", "open": "オープン", "other": "クローズ", "pending": "ステータス保留中" }]] }]],
-        "mr": [["count", "plural", { "other": ["スタック内のマージリクエスト ", ["count"], " 件、", ["state", "select", { "draft": "下書き", "merged": "マージ済み", "open": "オープン", "other": "クローズ", "pending": "ステータス保留中" }]] }]],
-        "other": [["count", "plural", { "other": ["スタック内のプルリクエスト ", ["count"], " 件、", ["state", "select", { "draft": "下書き", "merged": "マージ済み", "open": "オープン", "other": "クローズ", "pending": "ステータス保留中" }]] }]]
-      }
-    ]
-  ],
-  "dfcd30bae1af67d3": [
-    [
-      "term",
-      "select",
-      {
-        "cr": [["count", "plural", { "other": ["リンク済みの変更リクエスト ", ["count"], " 件、全体: ", ["state", "select", { "draft": "下書き", "merged": "マージ済み", "open": "オープン", "other": "クローズ", "pending": "ステータス保留中" }]] }]],
-        "mr": [["count", "plural", { "other": ["リンク済みのマージリクエスト ", ["count"], " 件、全体: ", ["state", "select", { "draft": "下書き", "merged": "マージ済み", "open": "オープン", "other": "クローズ", "pending": "ステータス保留中" }]] }]],
-        "other": [["count", "plural", { "other": ["リンク済みのプルリクエスト ", ["count"], " 件、全体: ", ["state", "select", { "draft": "下書き", "merged": "マージ済み", "open": "オープン", "other": "クローズ", "pending": "ステータス保留中" }]] }]]
-      }
-    ]
-  ],
   "d11234c744676a1e": [["label"], " を表示"],
   "7a1900b7ac10f58e": [["label"], " を開く"],
   "7c2deafa0f649acf": ["このメッセージを復元する前に、下書きから添付ファイルを削除してください。メッセージに含められる添付ファイルは最大 ", ["max"], " 個です。"],
@@ -7591,5 +7569,7 @@
   "35191466396e93e0": ["今すぐ +", ["percent"], "%"],
   "eb1790e015a8b351": ["+", ["percent"], "% まもなくリセット"],
   "8e371011c030c973": [["duration"], "後に +", ["percent"], "%"],
-  "69b9a667f6add019": [["source"], "内の参照"]
+  "69b9a667f6add019": [["source"], "内の参照"],
+  "877ba665780ce922": [["count", "plural", { "other": [["shown"], "、", ["count"], " 件の", ["term", "select", { "cr": "変更リクエスト", "mr": "マージリクエスト", "other": "プルリクエスト" }], "のスタック内"] }]],
+  "743d5c743faab220": [["others", "plural", { "other": [["shown"], "、他 ", ["others"], " 件をリンク済み"] }]]
 }

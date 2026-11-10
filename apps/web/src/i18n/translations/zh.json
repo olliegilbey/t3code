@@ -2833,14 +2833,6 @@
   "54fccb6e1ebbd42a": [["label"], "："],
   "3e597ec938e7551b": "你：",
   "a1fbf2422c588292": "智能体：",
-  "c8e177b9b0598ec7": [["count", "plural", { "other": [["count"], " 个 ", ["term", "select", { "cr": "change request", "mr": "MR", "other": "PR" }], " 的堆叠，开放"] }]],
-  "2278f65910506846": [["count", "plural", { "other": [["count"], " 个 ", ["term", "select", { "cr": "change request", "mr": "MR", "other": "PR" }], " 的堆叠，草稿"] }]],
-  "dc79281c33ab3e2a": [["count", "plural", { "other": [["count"], " 个 ", ["term", "select", { "cr": "change request", "mr": "MR", "other": "PR" }], " 的堆叠，已关闭"] }]],
-  "4f49577c70e87d24": [["count", "plural", { "other": [["count"], " 个 ", ["term", "select", { "cr": "change request", "mr": "MR", "other": "PR" }], " 的堆叠，已合并"] }]],
-  "6b76175b7c5c7080": [["others", "plural", { "other": [["tooltip"], "，另有 ", ["others"], " 个已关联；整体开放"] }]],
-  "0e697d50e6e5b9ae": [["others", "plural", { "other": [["tooltip"], "，另有 ", ["others"], " 个已关联；整体为草稿"] }]],
-  "4cbc54dbe086dd0b": [["others", "plural", { "other": [["tooltip"], "，另有 ", ["others"], " 个已关联；整体已关闭"] }]],
-  "72d4dd9bec240b93": [["others", "plural", { "other": [["tooltip"], "，另有 ", ["others"], " 个已关联；整体已合并"] }]],
   "7c626c1b827282e6": [["term", "select", { "cr": "change request", "mr": "MR", "other": "PR" }], " 开放"],
   "67f48ea219837606": [["term", "select", { "cr": "change request", "mr": "MR", "other": "PR" }], " #", ["number"], " - 开放"],
   "439345325a9ae520": [["term", "select", { "cr": "change request", "mr": "MR", "other": "PR" }], " 草稿"],
@@ -11785,5 +11777,7 @@
   "c92bbabf1eecd3d7": "T3 Connect 加入请求",
   "af82430ae1f4707a": "当计算机请求加入时显示通知。关闭通知或拒绝请求后，24 小时内不再显示新通知。",
   "01a419e11bbdf6df": "添加计算机",
-  "db97f5806fa2df30": "设备自报名称"
+  "db97f5806fa2df30": "设备自报名称",
+  "47027ac211105f4e": [["count", "plural", { "other": [["tooltip"], "，位于 ", ["count"], " 个 ", ["term", "select", { "cr": "change request", "mr": "MR", "other": "PR" }], " 的堆叠中"] }]],
+  "bae78da205f2e187": [["others", "plural", { "other": [["tooltip"], "，另有 ", ["others"], " 个已关联"] }]]
 }

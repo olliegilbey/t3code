@@ -5041,28 +5041,6 @@
       }
     ]
   ],
-  "8ecfa2d0860e1232": [
-    [
-      "term",
-      "select",
-      {
-        "cr": [["count", "plural", { "other": ["스택의 변경 요청 ", ["count"], "개, ", ["state", "select", { "draft": "초안", "merged": "병합됨", "open": "열림", "other": "닫힘", "pending": "상태 대기 중" }]] }]],
-        "mr": [["count", "plural", { "other": ["스택의 병합 요청 ", ["count"], "개, ", ["state", "select", { "draft": "초안", "merged": "병합됨", "open": "열림", "other": "닫힘", "pending": "상태 대기 중" }]] }]],
-        "other": [["count", "plural", { "other": ["스택의 풀 리퀘스트 ", ["count"], "개, ", ["state", "select", { "draft": "초안", "merged": "병합됨", "open": "열림", "other": "닫힘", "pending": "상태 대기 중" }]] }]]
-      }
-    ]
-  ],
-  "dfcd30bae1af67d3": [
-    [
-      "term",
-      "select",
-      {
-        "cr": [["count", "plural", { "other": ["연결된 변경 요청 ", ["count"], "개, 전체 상태 ", ["state", "select", { "draft": "초안", "merged": "병합됨", "open": "열림", "other": "닫힘", "pending": "상태 대기 중" }]] }]],
-        "mr": [["count", "plural", { "other": ["연결된 병합 요청 ", ["count"], "개, 전체 상태 ", ["state", "select", { "draft": "초안", "merged": "병합됨", "open": "열림", "other": "닫힘", "pending": "상태 대기 중" }]] }]],
-        "other": [["count", "plural", { "other": ["연결된 풀 리퀘스트 ", ["count"], "개, 전체 상태 ", ["state", "select", { "draft": "초안", "merged": "병합됨", "open": "열림", "other": "닫힘", "pending": "상태 대기 중" }]] }]]
-      }
-    ]
-  ],
   "d11234c744676a1e": [["label"], " 표시"],
   "7a1900b7ac10f58e": [["label"], " 열기"],
   "7c2deafa0f649acf": ["이 메시지를 복원하기 전에 초안에서 첨부 파일을 제거하세요. 메시지에는 첨부 파일을 최대 ", ["max"], "개까지 넣을 수 있습니다."],
@@ -6855,5 +6833,7 @@
   "35191466396e93e0": ["지금 +", ["percent"], "%"],
   "eb1790e015a8b351": ["+", ["percent"], "% 곧 초기화됨"],
   "8e371011c030c973": [["duration"], " 후 +", ["percent"], "%"],
-  "69b9a667f6add019": [["source"], "의 참조"]
+  "69b9a667f6add019": [["source"], "의 참조"],
+  "877ba665780ce922": [["count", "plural", { "other": [["shown"], ", ", ["term", "select", { "cr": "변경 요청", "mr": "병합 요청", "other": "풀 리퀘스트" }], " ", ["count"], "개 스택에 포함"] }]],
+  "743d5c743faab220": [["others", "plural", { "other": [["shown"], " 외 ", ["others"], "개 연결됨"] }]]
 }

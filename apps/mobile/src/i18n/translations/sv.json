@@ -5467,82 +5467,6 @@
       }
     ]
   ],
-  "8ecfa2d0860e1232": [
-    [
-      "term",
-      "select",
-      {
-        "cr": [
-          [
-            "count",
-            "plural",
-            {
-              "one": [["count"], " ändringsbegäran i stacken, ", ["state", "select", { "draft": "utkast", "merged": "mergad", "open": "öppen", "other": "stängd", "pending": "status väntande" }]],
-              "other": [["count"], " ändringsbegäranden i stacken, ", ["state", "select", { "draft": "utkast", "merged": "mergade", "open": "öppna", "other": "stängda", "pending": "status väntande" }]]
-            }
-          ]
-        ],
-        "mr": [
-          [
-            "count",
-            "plural",
-            {
-              "one": [["count"], " merge request i stacken, ", ["state", "select", { "draft": "utkast", "merged": "mergad", "open": "öppen", "other": "stängd", "pending": "status väntande" }]],
-              "other": [["count"], " merge requests i stacken, ", ["state", "select", { "draft": "utkast", "merged": "mergade", "open": "öppna", "other": "stängda", "pending": "status väntande" }]]
-            }
-          ]
-        ],
-        "other": [
-          [
-            "count",
-            "plural",
-            {
-              "one": [["count"], " pull request i stacken, ", ["state", "select", { "draft": "utkast", "merged": "mergad", "open": "öppen", "other": "stängd", "pending": "status väntande" }]],
-              "other": [["count"], " pull requests i stacken, ", ["state", "select", { "draft": "utkast", "merged": "mergade", "open": "öppna", "other": "stängda", "pending": "status väntande" }]]
-            }
-          ]
-        ]
-      }
-    ]
-  ],
-  "dfcd30bae1af67d3": [
-    [
-      "term",
-      "select",
-      {
-        "cr": [
-          [
-            "count",
-            "plural",
-            {
-              "one": [["count"], " länkad ändringsbegäran, totalt ", ["state", "select", { "draft": "utkast", "merged": "mergad", "open": "öppen", "other": "stängd", "pending": "status väntande" }]],
-              "other": [["count"], " länkade ändringsbegäranden, totalt ", ["state", "select", { "draft": "utkast", "merged": "mergade", "open": "öppna", "other": "stängda", "pending": "status väntande" }]]
-            }
-          ]
-        ],
-        "mr": [
-          [
-            "count",
-            "plural",
-            {
-              "one": [["count"], " länkad merge request, totalt ", ["state", "select", { "draft": "utkast", "merged": "mergad", "open": "öppen", "other": "stängd", "pending": "status väntande" }]],
-              "other": [["count"], " länkade merge requests, totalt ", ["state", "select", { "draft": "utkast", "merged": "mergade", "open": "öppna", "other": "stängda", "pending": "status väntande" }]]
-            }
-          ]
-        ],
-        "other": [
-          [
-            "count",
-            "plural",
-            {
-              "one": [["count"], " länkad pull request, totalt ", ["state", "select", { "draft": "utkast", "merged": "mergad", "open": "öppen", "other": "stängd", "pending": "status väntande" }]],
-              "other": [["count"], " länkade pull requests, totalt ", ["state", "select", { "draft": "utkast", "merged": "mergade", "open": "öppna", "other": "stängda", "pending": "status väntande" }]]
-            }
-          ]
-        ]
-      }
-    ]
-  ],
   "d11234c744676a1e": ["Visa ", ["label"]],
   "7a1900b7ac10f58e": ["Öppna ", ["label"]],
   "7c2deafa0f649acf": ["Ta bort bilagor från utkastet innan du återställer meddelandet. Meddelanden kan innehålla högst ", ["max"], " bilagor."],
@@ -7335,5 +7259,16 @@
   "35191466396e93e0": ["+", ["percent"], " % nu"],
   "eb1790e015a8b351": ["+", ["percent"], " % Återställs strax"],
   "8e371011c030c973": ["+", ["percent"], " % om ", ["duration"]],
-  "69b9a667f6add019": ["Referens i ", ["source"]]
+  "69b9a667f6add019": ["Referens i ", ["source"]],
+  "877ba665780ce922": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["shown"], ", i en stack med ", ["count"], " ", ["term", "select", { "cr": "ändringsbegäran", "mr": "merge request", "other": "pull request" }]],
+        "other": [["shown"], ", i en stack med ", ["count"], " ", ["term", "select", { "cr": "ändringsbegäranden", "mr": "merge requests", "other": "pull requests" }]]
+      }
+    ]
+  ],
+  "743d5c743faab220": [["others", "plural", { "one": [["shown"], " och ", ["others"], " till länkad"], "other": [["shown"], " och ", ["others"], " till länkade"] }]]
 }
