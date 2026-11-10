@@ -24,6 +24,7 @@
     "./themeFile": "./src/themeFile.ts",
     "./vscodeThemeImport": "./src/vscodeThemeImport.ts",
     "./openVsxThemes": "./src/openVsxThemes.ts",
+    "./terminalPalette": "./src/terminalPalette.ts",
     "./sidebarRowLayout": "./src/sidebarRowLayout.ts",
     "./themeCss": "./src/themeCss.ts",
     "./mobileTheme": "./src/mobileTheme.ts",

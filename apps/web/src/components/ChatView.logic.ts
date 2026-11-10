@@ -1247,11 +1247,11 @@ export function hasServerAcknowledgedLocalDispatch(input: {
   );
 }
 
-// Window return puts the caret in the composer unless focus or a selection is deliberate: a text field,
-// terminal, dialog, menu, popup, region with its own keys, area or sidebar row reached from the keyboard,
-// or selected text the composer would clear. The selection menu counts: Cite's shortcut moves focus there
-// from an HTML preview's frame until key-up. A plain focused button or a clicked row yields.
-export function shouldRefocusComposerOnWindowFocus(
+// Window return or a permission request puts the caret in the composer unless focus or a selection is
+// deliberate: a text field, terminal, side chat, dialog, menu, popup, region with its own keys, area or
+// sidebar row reached from the keyboard, or selected text. The selection menu counts: Cite's shortcut
+// focuses it from an HTML preview's frame until key-up. A plain focused button or a clicked row yields.
+export function composerMayTakeFocus(
   activeElement:
     | (Pick<Element, "tagName" | "closest" | "getAttribute"> & { isContentEditable?: boolean })
     | null,
@@ -1272,7 +1272,7 @@ export function shouldRefocusComposerOnWindowFocus(
   }
   return (
     activeElement.closest(
-      '[data-workspace-keyboard-focus], [data-sidebar-row]:focus-visible, [role="dialog"], [role="alertdialog"], [role="application"], [role="menu"], [role="listbox"], [data-slot$="-popup"], [data-terminal-owner], [aria-keyshortcuts], [data-assistant-selection-menu]',
+      '[data-workspace-keyboard-focus], [data-sidebar-row]:focus-visible, [role="dialog"], [role="alertdialog"], [role="application"], [role="menu"], [role="listbox"], [data-slot$="-popup"], [data-terminal-owner], [aria-keyshortcuts], [data-assistant-selection-menu], [data-side-chat-pane]',
     ) === null
   );
 }
