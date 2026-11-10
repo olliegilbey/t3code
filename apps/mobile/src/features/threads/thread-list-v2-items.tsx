@@ -2000,6 +2000,9 @@ export function threadRowItemNode(
           >
             {pr.label}
           </Text>
+          {pr.others > 0 ? (
+            <Text className="font-mono text-xs text-foreground-muted">+{pr.others}</Text>
+          ) : null}
         </>
       );
       return content.pullRequestAction ? (
