@@ -17,12 +17,15 @@ import {
   notifyThemeSyntaxListeners,
   subscribeToThemeSyntax,
 } from "../themePalette";
+import { isTerminalModeEnabled, subscribeTerminalMode } from "../terminalMode";
 import { READABLE_LIGHT_THEME_NAME } from "./readableSyntaxTheme";
+import { TERMINAL_SYNTAX_THEME_NAME } from "./terminalSyntaxTheme";
 
 // Light mode uses a darker pierre-light so syntax stays readable on every code surface.
 export const DIFF_THEME_NAMES = {
   light: READABLE_LIGHT_THEME_NAME,
   dark: "pierre-dark",
+  terminal: TERMINAL_SYNTAX_THEME_NAME,
 } as const;
 
 export type DiffThemeName = string;
@@ -43,6 +46,7 @@ function syntaxThemeName(theme: "light" | "dark", syntax: ThemeSyntax): string {
 
 // Imported syntax colors become a Highlights palette once it resolves; until then code keeps Pierre.
 export function resolveDiffThemeName(theme: "light" | "dark"): DiffThemeName {
+  if (isTerminalModeEnabled()) return DIFF_THEME_NAMES.terminal;
   const syntax = getAppliedThemeSyntax(theme);
   if (!syntax) return DIFF_THEME_NAMES[theme];
   const name = syntaxThemeName(theme, syntax);
@@ -80,8 +84,17 @@ export function resolveDiffThemeName(theme: "light" | "dark"): DiffThemeName {
   return DIFF_THEME_NAMES[theme];
 }
 
+function subscribeToDiffTheme(listener: () => void): () => void {
+  const unsubscribeSyntax = subscribeToThemeSyntax(listener);
+  const unsubscribeTerminalMode = subscribeTerminalMode(listener);
+  return () => {
+    unsubscribeSyntax();
+    unsubscribeTerminalMode();
+  };
+}
+
 export function useDiffThemeName(theme: "light" | "dark"): DiffThemeName {
-  return useSyncExternalStore(subscribeToThemeSyntax, () => resolveDiffThemeName(theme));
+  return useSyncExternalStore(subscribeToDiffTheme, () => resolveDiffThemeName(theme));
 }
 
 const FNV_OFFSET_BASIS_32 = 0x811c9dc5;
