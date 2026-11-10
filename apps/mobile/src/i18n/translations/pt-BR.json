@@ -3472,8 +3472,6 @@
   "9bd3a944bac22f40": "Fúcsia",
   "4650289399883fd1": "Rosa",
   "24ad1d8afab5ea75": "Rosé",
-  "10fc810bc2db5c6f": [["term", "select", { "cr": "Solicitações de alteração na pilha", "mr": "Merge requests na pilha", "other": "Pull requests na pilha" }], ": ", ["count"]],
-  "14068ea29f98b30d": [["term", "select", { "cr": "Solicitações de alteração", "mr": "Merge requests", "other": "Pull requests" }], ": ", ["count"]],
   "5887433c45d03e78": "Thread copiada",
   "f8dd92a3549f906f": "Falha ao copiar a thread",
   "86dc00963b0c0848": "Link do PR copiado",
@@ -5696,82 +5694,6 @@
         "cr": ["Solicitação de alteração #", ["number"], " ", ["state", "select", { "draft": "rascunho", "merged": "mesclada", "open": "aberta", "other": "fechada", "pending": "status pendente" }]],
         "mr": ["Merge request #", ["number"], " ", ["state", "select", { "draft": "rascunho", "merged": "mesclado", "open": "aberto", "other": "fechado", "pending": "status pendente" }]],
         "other": ["Pull request #", ["number"], " ", ["state", "select", { "draft": "rascunho", "merged": "mesclado", "open": "aberto", "other": "fechado", "pending": "status pendente" }]]
-      }
-    ]
-  ],
-  "8ecfa2d0860e1232": [
-    [
-      "term",
-      "select",
-      {
-        "cr": [
-          [
-            "count",
-            "plural",
-            {
-              "one": [["count"], " solicitação de alteração na pilha, ", ["state", "select", { "draft": "rascunho", "merged": "mesclada", "open": "aberta", "other": "fechada", "pending": "status pendente" }]],
-              "other": [["count"], " solicitações de alteração na pilha, ", ["state", "select", { "draft": "rascunho", "merged": "mesclada", "open": "aberta", "other": "fechada", "pending": "status pendente" }]]
-            }
-          ]
-        ],
-        "mr": [
-          [
-            "count",
-            "plural",
-            {
-              "one": [["count"], " merge request na pilha, ", ["state", "select", { "draft": "rascunho", "merged": "mesclado", "open": "aberto", "other": "fechado", "pending": "status pendente" }]],
-              "other": [["count"], " merge requests na pilha, ", ["state", "select", { "draft": "rascunho", "merged": "mesclado", "open": "aberto", "other": "fechado", "pending": "status pendente" }]]
-            }
-          ]
-        ],
-        "other": [
-          [
-            "count",
-            "plural",
-            {
-              "one": [["count"], " pull request na pilha, ", ["state", "select", { "draft": "rascunho", "merged": "mesclado", "open": "aberto", "other": "fechado", "pending": "status pendente" }]],
-              "other": [["count"], " pull requests na pilha, ", ["state", "select", { "draft": "rascunho", "merged": "mesclado", "open": "aberto", "other": "fechado", "pending": "status pendente" }]]
-            }
-          ]
-        ]
-      }
-    ]
-  ],
-  "dfcd30bae1af67d3": [
-    [
-      "term",
-      "select",
-      {
-        "cr": [
-          [
-            "count",
-            "plural",
-            {
-              "one": [["count"], " solicitação de alteração vinculada, no geral ", ["state", "select", { "draft": "rascunho", "merged": "mesclada", "open": "aberta", "other": "fechada", "pending": "status pendente" }]],
-              "other": [["count"], " solicitações de alteração vinculadas, no geral ", ["state", "select", { "draft": "rascunho", "merged": "mesclada", "open": "aberta", "other": "fechada", "pending": "status pendente" }]]
-            }
-          ]
-        ],
-        "mr": [
-          [
-            "count",
-            "plural",
-            {
-              "one": [["count"], " merge request vinculado, no geral ", ["state", "select", { "draft": "rascunho", "merged": "mesclado", "open": "aberto", "other": "fechado", "pending": "status pendente" }]],
-              "other": [["count"], " merge requests vinculados, no geral ", ["state", "select", { "draft": "rascunho", "merged": "mesclado", "open": "aberto", "other": "fechado", "pending": "status pendente" }]]
-            }
-          ]
-        ],
-        "other": [
-          [
-            "count",
-            "plural",
-            {
-              "one": [["count"], " pull request vinculado, no geral ", ["state", "select", { "draft": "rascunho", "merged": "mesclado", "open": "aberto", "other": "fechado", "pending": "status pendente" }]],
-              "other": [["count"], " pull requests vinculados, no geral ", ["state", "select", { "draft": "rascunho", "merged": "mesclado", "open": "aberto", "other": "fechado", "pending": "status pendente" }]]
-            }
-          ]
-        ]
       }
     ]
   ],
@@ -8538,5 +8460,16 @@
   "090873a9148d7a14": "Use no máximo 48 caracteres.",
   "e16b34af251301d1": "Outro tema já tem este nome.",
   "b1735c6043d3add0": ["Insira uma cor, como ", ["example"], "."],
-  "3bc863e1b606f92e": "Colar JSON"
+  "3bc863e1b606f92e": "Colar JSON",
+  "877ba665780ce922": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["shown"], ", em uma pilha de ", ["count"], " ", ["term", "select", { "cr": "solicitações de alteração", "mr": "merge requests", "other": "pull requests" }]],
+        "other": [["shown"], ", em uma pilha de ", ["count"], " ", ["term", "select", { "cr": "solicitações de alteração", "mr": "merge requests", "other": "pull requests" }]]
+      }
+    ]
+  ],
+  "743d5c743faab220": [["others", "plural", { "one": [["shown"], " e mais ", ["others"], " vinculado"], "other": [["shown"], " e mais ", ["others"], " vinculados"] }]]
 }

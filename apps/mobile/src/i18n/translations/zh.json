@@ -3414,8 +3414,6 @@
   "9bd3a944bac22f40": "紫红色",
   "4650289399883fd1": "粉色",
   "24ad1d8afab5ea75": "玫红色",
-  "10fc810bc2db5c6f": [["term", "select", { "cr": "堆栈中的变更请求", "mr": "堆栈中的合并请求", "other": "堆栈中的PR" }], "：", ["count"]],
-  "14068ea29f98b30d": [["term", "select", { "cr": "变更请求", "mr": "合并请求", "other": "PR" }], "：", ["count"]],
   "5887433c45d03e78": "已复制会话",
   "f8dd92a3549f906f": "无法复制会话",
   "86dc00963b0c0848": "已复制 PR 链接",
@@ -4871,28 +4869,6 @@
         "cr": ["#", ["number"], " change request，", ["state", "select", { "draft": "草稿", "merged": "已合并", "open": "开放", "other": "已关闭", "pending": "状态待定" }]],
         "mr": ["#", ["number"], " MR，", ["state", "select", { "draft": "草稿", "merged": "已合并", "open": "开放", "other": "已关闭", "pending": "状态待定" }]],
         "other": ["#", ["number"], " PR，", ["state", "select", { "draft": "草稿", "merged": "已合并", "open": "开放", "other": "已关闭", "pending": "状态待定" }]]
-      }
-    ]
-  ],
-  "8ecfa2d0860e1232": [
-    [
-      "term",
-      "select",
-      {
-        "cr": [["count", "plural", { "other": ["堆叠中有 ", ["count"], " 个 change request，", ["state", "select", { "draft": "草稿", "merged": "已合并", "open": "开放", "other": "已关闭", "pending": "状态待定" }]] }]],
-        "mr": [["count", "plural", { "other": ["堆叠中有 ", ["count"], " 个 MR，", ["state", "select", { "draft": "草稿", "merged": "已合并", "open": "开放", "other": "已关闭", "pending": "状态待定" }]] }]],
-        "other": [["count", "plural", { "other": ["堆叠中有 ", ["count"], " 个 PR，", ["state", "select", { "draft": "草稿", "merged": "已合并", "open": "开放", "other": "已关闭", "pending": "状态待定" }]] }]]
-      }
-    ]
-  ],
-  "dfcd30bae1af67d3": [
-    [
-      "term",
-      "select",
-      {
-        "cr": [["count", "plural", { "other": [["count"], " 个已关联的 change request，整体", ["state", "select", { "draft": "草稿", "merged": "已合并", "open": "开放", "other": "已关闭", "pending": "状态待定" }]] }]],
-        "mr": [["count", "plural", { "other": [["count"], " 个已关联的 MR，整体", ["state", "select", { "draft": "草稿", "merged": "已合并", "open": "开放", "other": "已关闭", "pending": "状态待定" }]] }]],
-        "other": [["count", "plural", { "other": [["count"], " 个已关联的 PR，整体", ["state", "select", { "draft": "草稿", "merged": "已合并", "open": "开放", "other": "已关闭", "pending": "状态待定" }]] }]]
       }
     ]
   ],
@@ -7639,5 +7615,7 @@
   "090873a9148d7a14": "请使用不超过 48 个字符。",
   "e16b34af251301d1": "已有其他主题使用此名称。",
   "b1735c6043d3add0": ["请输入颜色，例如 ", ["example"], "。"],
-  "3bc863e1b606f92e": "粘贴 JSON"
+  "3bc863e1b606f92e": "粘贴 JSON",
+  "877ba665780ce922": [["count", "plural", { "other": [["shown"], "，位于 ", ["count"], " 个 ", ["term", "select", { "cr": "change request", "mr": "MR", "other": "PR" }], " 的堆叠中"] }]],
+  "743d5c743faab220": [["others", "plural", { "other": [["shown"], "，另有 ", ["others"], " 个已关联"] }]]
 }

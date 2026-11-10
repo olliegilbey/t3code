@@ -3440,8 +3440,6 @@
   "9bd3a944bac22f40": "フューシャ",
   "4650289399883fd1": "ピンク",
   "24ad1d8afab5ea75": "ローズ",
-  "10fc810bc2db5c6f": [["term", "select", { "cr": "スタック内の変更リクエスト", "mr": "スタック内のマージリクエスト", "other": "スタック内のプルリクエスト" }], "：", ["count"]],
-  "14068ea29f98b30d": [["term", "select", { "cr": "変更リクエスト", "mr": "マージリクエスト", "other": "プルリクエスト" }], "：", ["count"]],
   "5887433c45d03e78": "スレッドをコピーしました",
   "f8dd92a3549f906f": "スレッドをコピーできませんでした",
   "86dc00963b0c0848": "PR のリンクをコピーしました",
@@ -5786,28 +5784,6 @@
         "cr": ["#", ["number"], " 変更リクエスト ", ["state", "select", { "draft": "下書き", "merged": "マージ済み", "open": "オープン", "other": "クローズ", "pending": "ステータス保留中" }]],
         "mr": ["#", ["number"], " マージリクエスト ", ["state", "select", { "draft": "下書き", "merged": "マージ済み", "open": "オープン", "other": "クローズ", "pending": "ステータス保留中" }]],
         "other": ["#", ["number"], " プルリクエスト ", ["state", "select", { "draft": "下書き", "merged": "マージ済み", "open": "オープン", "other": "クローズ", "pending": "ステータス保留中" }]]
-      }
-    ]
-  ],
-  "8ecfa2d0860e1232": [
-    [
-      "term",
-      "select",
-      {
-        "cr": [["count", "plural", { "other": ["スタック内の変更リクエスト ", ["count"], " 件、", ["state", "select", { "draft": "下書き", "merged": "マージ済み", "open": "オープン", "other": "クローズ", "pending": "ステータス保留中" }]] }]],
-        "mr": [["count", "plural", { "other": ["スタック内のマージリクエスト ", ["count"], " 件、", ["state", "select", { "draft": "下書き", "merged": "マージ済み", "open": "オープン", "other": "クローズ", "pending": "ステータス保留中" }]] }]],
-        "other": [["count", "plural", { "other": ["スタック内のプルリクエスト ", ["count"], " 件、", ["state", "select", { "draft": "下書き", "merged": "マージ済み", "open": "オープン", "other": "クローズ", "pending": "ステータス保留中" }]] }]]
-      }
-    ]
-  ],
-  "dfcd30bae1af67d3": [
-    [
-      "term",
-      "select",
-      {
-        "cr": [["count", "plural", { "other": ["リンク済みの変更リクエスト ", ["count"], " 件、全体: ", ["state", "select", { "draft": "下書き", "merged": "マージ済み", "open": "オープン", "other": "クローズ", "pending": "ステータス保留中" }]] }]],
-        "mr": [["count", "plural", { "other": ["リンク済みのマージリクエスト ", ["count"], " 件、全体: ", ["state", "select", { "draft": "下書き", "merged": "マージ済み", "open": "オープン", "other": "クローズ", "pending": "ステータス保留中" }]] }]],
-        "other": [["count", "plural", { "other": ["リンク済みのプルリクエスト ", ["count"], " 件、全体: ", ["state", "select", { "draft": "下書き", "merged": "マージ済み", "open": "オープン", "other": "クローズ", "pending": "ステータス保留中" }]] }]]
       }
     ]
   ],
@@ -8590,5 +8566,7 @@
   "090873a9148d7a14": "48 文字以内で入力してください。",
   "e16b34af251301d1": "同じ名前のテーマがすでにあります。",
   "b1735c6043d3add0": ["色を入力してください (例: ", ["example"], ")。"],
-  "3bc863e1b606f92e": "JSON を貼り付け"
+  "3bc863e1b606f92e": "JSON を貼り付け",
+  "877ba665780ce922": [["count", "plural", { "other": [["shown"], "、", ["count"], " 件の", ["term", "select", { "cr": "変更リクエスト", "mr": "マージリクエスト", "other": "プルリクエスト" }], "のスタック内"] }]],
+  "743d5c743faab220": [["others", "plural", { "other": [["shown"], "、他 ", ["others"], " 件をリンク済み"] }]]
 }

@@ -3472,8 +3472,6 @@
   "9bd3a944bac22f40": "Fuchsia",
   "4650289399883fd1": "Rosa",
   "24ad1d8afab5ea75": "Rosenröd",
-  "10fc810bc2db5c6f": [["term", "select", { "cr": "Ändringsbegäranden i stacken", "mr": "Merge requests i stacken", "other": "Pull requests i stacken" }], ": ", ["count"]],
-  "14068ea29f98b30d": [["term", "select", { "cr": "Ändringsbegäranden", "mr": "Merge requests", "other": "Pull requests" }], ": ", ["count"]],
   "5887433c45d03e78": "Tråden kopierades",
   "f8dd92a3549f906f": "Det gick inte att kopiera tråden",
   "86dc00963b0c0848": "PR-länken kopierades",
@@ -5508,82 +5506,6 @@
         "cr": ["#", ["number"], " ändringsbegäran ", ["state", "select", { "draft": "utkast", "merged": "mergad", "open": "öppen", "other": "stängd", "pending": "status väntande" }]],
         "mr": ["#", ["number"], " merge request ", ["state", "select", { "draft": "utkast", "merged": "mergad", "open": "öppen", "other": "stängd", "pending": "status väntande" }]],
         "other": ["#", ["number"], " pull request ", ["state", "select", { "draft": "utkast", "merged": "mergad", "open": "öppen", "other": "stängd", "pending": "status väntande" }]]
-      }
-    ]
-  ],
-  "8ecfa2d0860e1232": [
-    [
-      "term",
-      "select",
-      {
-        "cr": [
-          [
-            "count",
-            "plural",
-            {
-              "one": [["count"], " ändringsbegäran i stacken, ", ["state", "select", { "draft": "utkast", "merged": "mergad", "open": "öppen", "other": "stängd", "pending": "status väntande" }]],
-              "other": [["count"], " ändringsbegäranden i stacken, ", ["state", "select", { "draft": "utkast", "merged": "mergade", "open": "öppna", "other": "stängda", "pending": "status väntande" }]]
-            }
-          ]
-        ],
-        "mr": [
-          [
-            "count",
-            "plural",
-            {
-              "one": [["count"], " merge request i stacken, ", ["state", "select", { "draft": "utkast", "merged": "mergad", "open": "öppen", "other": "stängd", "pending": "status väntande" }]],
-              "other": [["count"], " merge requests i stacken, ", ["state", "select", { "draft": "utkast", "merged": "mergade", "open": "öppna", "other": "stängda", "pending": "status väntande" }]]
-            }
-          ]
-        ],
-        "other": [
-          [
-            "count",
-            "plural",
-            {
-              "one": [["count"], " pull request i stacken, ", ["state", "select", { "draft": "utkast", "merged": "mergad", "open": "öppen", "other": "stängd", "pending": "status väntande" }]],
-              "other": [["count"], " pull requests i stacken, ", ["state", "select", { "draft": "utkast", "merged": "mergade", "open": "öppna", "other": "stängda", "pending": "status väntande" }]]
-            }
-          ]
-        ]
-      }
-    ]
-  ],
-  "dfcd30bae1af67d3": [
-    [
-      "term",
-      "select",
-      {
-        "cr": [
-          [
-            "count",
-            "plural",
-            {
-              "one": [["count"], " länkad ändringsbegäran, totalt ", ["state", "select", { "draft": "utkast", "merged": "mergad", "open": "öppen", "other": "stängd", "pending": "status väntande" }]],
-              "other": [["count"], " länkade ändringsbegäranden, totalt ", ["state", "select", { "draft": "utkast", "merged": "mergade", "open": "öppna", "other": "stängda", "pending": "status väntande" }]]
-            }
-          ]
-        ],
-        "mr": [
-          [
-            "count",
-            "plural",
-            {
-              "one": [["count"], " länkad merge request, totalt ", ["state", "select", { "draft": "utkast", "merged": "mergad", "open": "öppen", "other": "stängd", "pending": "status väntande" }]],
-              "other": [["count"], " länkade merge requests, totalt ", ["state", "select", { "draft": "utkast", "merged": "mergade", "open": "öppna", "other": "stängda", "pending": "status väntande" }]]
-            }
-          ]
-        ],
-        "other": [
-          [
-            "count",
-            "plural",
-            {
-              "one": [["count"], " länkad pull request, totalt ", ["state", "select", { "draft": "utkast", "merged": "mergad", "open": "öppen", "other": "stängd", "pending": "status väntande" }]],
-              "other": [["count"], " länkade pull requests, totalt ", ["state", "select", { "draft": "utkast", "merged": "mergade", "open": "öppna", "other": "stängda", "pending": "status väntande" }]]
-            }
-          ]
-        ]
       }
     ]
   ],
@@ -8340,5 +8262,16 @@
   "090873a9148d7a14": "Använd högst 48 tecken.",
   "e16b34af251301d1": "Ett annat tema har redan det namnet.",
   "b1735c6043d3add0": ["Ange en färg, till exempel ", ["example"], "."],
-  "3bc863e1b606f92e": "Klistra in JSON"
+  "3bc863e1b606f92e": "Klistra in JSON",
+  "877ba665780ce922": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["shown"], ", i en stack med ", ["count"], " ", ["term", "select", { "cr": "ändringsbegäran", "mr": "merge request", "other": "pull request" }]],
+        "other": [["shown"], ", i en stack med ", ["count"], " ", ["term", "select", { "cr": "ändringsbegäranden", "mr": "merge requests", "other": "pull requests" }]]
+      }
+    ]
+  ],
+  "743d5c743faab220": [["others", "plural", { "one": [["shown"], " och ", ["others"], " till länkad"], "other": [["shown"], " och ", ["others"], " till länkade"] }]]
 }
