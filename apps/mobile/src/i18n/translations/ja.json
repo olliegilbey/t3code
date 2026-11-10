@@ -10158,163 +10158,36 @@
       }
     ]
   ],
-  "8ecfa2d0860e1232": [
+  "877ba665780ce922": [
     [
-      "term",
-      "select",
+      "count",
+      "plural",
       {
-        "cr": [
-          [
-            "count",
-            "plural",
-            {
-              "other": [
-                "スタック内の変更リクエスト ",
-                ["count"],
-                " 件、",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "下書き",
-                    "merged": "マージ済み",
-                    "open": "オープン",
-                    "other": "クローズ",
-                    "pending": "ステータス保留中"
-                  }
-                ]
-              ]
-            }
-          ]
-        ],
-        "mr": [
-          [
-            "count",
-            "plural",
-            {
-              "other": [
-                "スタック内のマージリクエスト ",
-                ["count"],
-                " 件、",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "下書き",
-                    "merged": "マージ済み",
-                    "open": "オープン",
-                    "other": "クローズ",
-                    "pending": "ステータス保留中"
-                  }
-                ]
-              ]
-            }
-          ]
-        ],
         "other": [
+          ["shown"],
+          "、",
+          ["count"],
+          " 件の",
           [
-            "count",
-            "plural",
+            "term",
+            "select",
             {
-              "other": [
-                "スタック内のプルリクエスト ",
-                ["count"],
-                " 件、",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "下書き",
-                    "merged": "マージ済み",
-                    "open": "オープン",
-                    "other": "クローズ",
-                    "pending": "ステータス保留中"
-                  }
-                ]
-              ]
+              "cr": "変更リクエスト",
+              "mr": "マージリクエスト",
+              "other": "プルリクエスト"
             }
-          ]
+          ],
+          "のスタック内"
         ]
       }
     ]
   ],
-  "dfcd30bae1af67d3": [
+  "743d5c743faab220": [
     [
-      "term",
-      "select",
+      "others",
+      "plural",
       {
-        "cr": [
-          [
-            "count",
-            "plural",
-            {
-              "other": [
-                "リンク済みの変更リクエスト ",
-                ["count"],
-                " 件、全体: ",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "下書き",
-                    "merged": "マージ済み",
-                    "open": "オープン",
-                    "other": "クローズ",
-                    "pending": "ステータス保留中"
-                  }
-                ]
-              ]
-            }
-          ]
-        ],
-        "mr": [
-          [
-            "count",
-            "plural",
-            {
-              "other": [
-                "リンク済みのマージリクエスト ",
-                ["count"],
-                " 件、全体: ",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "下書き",
-                    "merged": "マージ済み",
-                    "open": "オープン",
-                    "other": "クローズ",
-                    "pending": "ステータス保留中"
-                  }
-                ]
-              ]
-            }
-          ]
-        ],
-        "other": [
-          [
-            "count",
-            "plural",
-            {
-              "other": [
-                "リンク済みのプルリクエスト ",
-                ["count"],
-                " 件、全体: ",
-                [
-                  "state",
-                  "select",
-                  {
-                    "draft": "下書き",
-                    "merged": "マージ済み",
-                    "open": "オープン",
-                    "other": "クローズ",
-                    "pending": "ステータス保留中"
-                  }
-                ]
-              ]
-            }
-          ]
-        ]
+        "other": [["shown"], "、他 ", ["others"], " 件をリンク済み"]
       }
     ]
   ],

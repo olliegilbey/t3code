@@ -8796,318 +8796,6 @@
   "54fccb6e1ebbd42a": [["label"], ":"],
   "3e597ec938e7551b": "Ty:",
   "a1fbf2422c588292": "Agent:",
-  "c8e177b9b0598ec7": [
-    [
-      "count",
-      "plural",
-      {
-        "few": [
-          "Stos ",
-          ["count"],
-          " ",
-          [
-            "term",
-            "select",
-            {
-              "cr": "zgłoszenia zmian",
-              "mr": "merge requesty",
-              "other": "pull requesty"
-            }
-          ],
-          ", otwarty"
-        ],
-        "many": [
-          "Stos ",
-          ["count"],
-          " ",
-          [
-            "term",
-            "select",
-            {
-              "cr": "zgłoszeń zmian",
-              "mr": "merge requestów",
-              "other": "pull requestów"
-            }
-          ],
-          ", otwarty"
-        ],
-        "one": [
-          "Stos ",
-          ["count"],
-          " ",
-          [
-            "term",
-            "select",
-            {
-              "cr": "zgłoszenie zmiany",
-              "mr": "merge request",
-              "other": "pull request"
-            }
-          ],
-          ", otwarty"
-        ],
-        "other": [
-          "Stos ",
-          ["count"],
-          " ",
-          [
-            "term",
-            "select",
-            {
-              "cr": "zgłoszeń zmian",
-              "mr": "merge requestów",
-              "other": "pull requestów"
-            }
-          ],
-          ", otwarty"
-        ]
-      }
-    ]
-  ],
-  "2278f65910506846": [
-    [
-      "count",
-      "plural",
-      {
-        "few": [
-          "Stos ",
-          ["count"],
-          " ",
-          [
-            "term",
-            "select",
-            {
-              "cr": "zgłoszenia zmian",
-              "mr": "merge requesty",
-              "other": "pull requesty"
-            }
-          ],
-          ", roboczy"
-        ],
-        "many": [
-          "Stos ",
-          ["count"],
-          " ",
-          [
-            "term",
-            "select",
-            {
-              "cr": "zgłoszeń zmian",
-              "mr": "merge requestów",
-              "other": "pull requestów"
-            }
-          ],
-          ", roboczy"
-        ],
-        "one": [
-          "Stos ",
-          ["count"],
-          " ",
-          [
-            "term",
-            "select",
-            {
-              "cr": "zgłoszenie zmiany",
-              "mr": "merge request",
-              "other": "pull request"
-            }
-          ],
-          ", roboczy"
-        ],
-        "other": [
-          "Stos ",
-          ["count"],
-          " ",
-          [
-            "term",
-            "select",
-            {
-              "cr": "zgłoszeń zmian",
-              "mr": "merge requestów",
-              "other": "pull requestów"
-            }
-          ],
-          ", roboczy"
-        ]
-      }
-    ]
-  ],
-  "dc79281c33ab3e2a": [
-    [
-      "count",
-      "plural",
-      {
-        "few": [
-          "Stos ",
-          ["count"],
-          " ",
-          [
-            "term",
-            "select",
-            {
-              "cr": "zgłoszenia zmian",
-              "mr": "merge requesty",
-              "other": "pull requesty"
-            }
-          ],
-          ", zamknięty"
-        ],
-        "many": [
-          "Stos ",
-          ["count"],
-          " ",
-          [
-            "term",
-            "select",
-            {
-              "cr": "zgłoszeń zmian",
-              "mr": "merge requestów",
-              "other": "pull requestów"
-            }
-          ],
-          ", zamknięty"
-        ],
-        "one": [
-          "Stos ",
-          ["count"],
-          " ",
-          [
-            "term",
-            "select",
-            {
-              "cr": "zgłoszenie zmiany",
-              "mr": "merge request",
-              "other": "pull request"
-            }
-          ],
-          ", zamknięty"
-        ],
-        "other": [
-          "Stos ",
-          ["count"],
-          " ",
-          [
-            "term",
-            "select",
-            {
-              "cr": "zgłoszeń zmian",
-              "mr": "merge requestów",
-              "other": "pull requestów"
-            }
-          ],
-          ", zamknięty"
-        ]
-      }
-    ]
-  ],
-  "4f49577c70e87d24": [
-    [
-      "count",
-      "plural",
-      {
-        "few": [
-          "Stos ",
-          ["count"],
-          " ",
-          [
-            "term",
-            "select",
-            {
-              "cr": "zgłoszenia zmian",
-              "mr": "merge requesty",
-              "other": "pull requesty"
-            }
-          ],
-          ", scalony"
-        ],
-        "many": [
-          "Stos ",
-          ["count"],
-          " ",
-          [
-            "term",
-            "select",
-            {
-              "cr": "zgłoszeń zmian",
-              "mr": "merge requestów",
-              "other": "pull requestów"
-            }
-          ],
-          ", scalony"
-        ],
-        "one": [
-          "Stos ",
-          ["count"],
-          " ",
-          [
-            "term",
-            "select",
-            {
-              "cr": "zgłoszenie zmiany",
-              "mr": "merge request",
-              "other": "pull request"
-            }
-          ],
-          ", scalony"
-        ],
-        "other": [
-          "Stos ",
-          ["count"],
-          " ",
-          [
-            "term",
-            "select",
-            {
-              "cr": "zgłoszeń zmian",
-              "mr": "merge requestów",
-              "other": "pull requestów"
-            }
-          ],
-          ", scalony"
-        ]
-      }
-    ]
-  ],
-  "6b76175b7c5c7080": [
-    [
-      "others",
-      "plural",
-      {
-        "one": [["tooltip"], " i ", ["others"], " więcej powiązanych; ogólnie otwarty"],
-        "other": [["tooltip"], " i ", ["others"], " więcej powiązanych; ogólnie otwarty"]
-      }
-    ]
-  ],
-  "0e697d50e6e5b9ae": [
-    [
-      "others",
-      "plural",
-      {
-        "one": [["tooltip"], " i ", ["others"], " więcej powiązanych; ogólnie roboczy"],
-        "other": [["tooltip"], " i ", ["others"], " więcej powiązanych; ogólnie roboczy"]
-      }
-    ]
-  ],
-  "4cbc54dbe086dd0b": [
-    [
-      "others",
-      "plural",
-      {
-        "one": [["tooltip"], " i ", ["others"], " więcej powiązanych; ogólnie zamknięty"],
-        "other": [["tooltip"], " i ", ["others"], " więcej powiązanych; ogólnie zamknięty"]
-      }
-    ]
-  ],
-  "72d4dd9bec240b93": [
-    [
-      "others",
-      "plural",
-      {
-        "one": [["tooltip"], " i ", ["others"], " więcej powiązanych; ogólnie scalony"],
-        "other": [["tooltip"], " i ", ["others"], " więcej powiązanych; ogólnie scalony"]
-      }
-    ]
-  ],
   "7c626c1b827282e6": [
     [
       "term",
@@ -9225,6 +8913,84 @@
     " #",
     ["number"],
     ", status oczekujący"
+  ],
+  "47027ac211105f4e": [
+    [
+      "count",
+      "plural",
+      {
+        "few": [
+          ["tooltip"],
+          ", stos ",
+          ["count"],
+          " ",
+          [
+            "term",
+            "select",
+            {
+              "cr": "zgłoszenia zmian",
+              "mr": "merge requesty",
+              "other": "pull requesty"
+            }
+          ]
+        ],
+        "many": [
+          ["tooltip"],
+          ", stos ",
+          ["count"],
+          " ",
+          [
+            "term",
+            "select",
+            {
+              "cr": "zgłoszeń zmian",
+              "mr": "merge requestów",
+              "other": "pull requestów"
+            }
+          ]
+        ],
+        "one": [
+          ["tooltip"],
+          ", stos ",
+          ["count"],
+          " ",
+          [
+            "term",
+            "select",
+            {
+              "cr": "zgłoszenie zmiany",
+              "mr": "merge request",
+              "other": "pull request"
+            }
+          ]
+        ],
+        "other": [
+          ["tooltip"],
+          ", stos ",
+          ["count"],
+          " ",
+          [
+            "term",
+            "select",
+            {
+              "cr": "zgłoszeń zmian",
+              "mr": "merge requestów",
+              "other": "pull requestów"
+            }
+          ]
+        ]
+      }
+    ]
+  ],
+  "bae78da205f2e187": [
+    [
+      "others",
+      "plural",
+      {
+        "one": [["tooltip"], " i ", ["others"], " więcej powiązanych"],
+        "other": [["tooltip"], " i ", ["others"], " więcej powiązanych"]
+      }
+    ]
   ],
   "07c842b71b071d03": [["tooltipLead"], ": ", ["title"]],
   "81a0a9e28d128393": "Proces terminala uruchomiony",

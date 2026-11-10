@@ -7533,130 +7533,6 @@
   "54fccb6e1ebbd42a": [["label"], ":"],
   "3e597ec938e7551b": "나:",
   "a1fbf2422c588292": "에이전트:",
-  "c8e177b9b0598ec7": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [
-          [
-            "term",
-            "select",
-            {
-              "cr": "변경 요청",
-              "mr": "병합 요청",
-              "other": "풀 리퀘스트"
-            }
-          ],
-          " ",
-          ["count"],
-          "개 스택, 열림"
-        ]
-      }
-    ]
-  ],
-  "2278f65910506846": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [
-          [
-            "term",
-            "select",
-            {
-              "cr": "변경 요청",
-              "mr": "병합 요청",
-              "other": "풀 리퀘스트"
-            }
-          ],
-          " ",
-          ["count"],
-          "개 스택, 초안"
-        ]
-      }
-    ]
-  ],
-  "dc79281c33ab3e2a": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [
-          [
-            "term",
-            "select",
-            {
-              "cr": "변경 요청",
-              "mr": "병합 요청",
-              "other": "풀 리퀘스트"
-            }
-          ],
-          " ",
-          ["count"],
-          "개 스택, 닫힘"
-        ]
-      }
-    ]
-  ],
-  "4f49577c70e87d24": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [
-          [
-            "term",
-            "select",
-            {
-              "cr": "변경 요청",
-              "mr": "병합 요청",
-              "other": "풀 리퀘스트"
-            }
-          ],
-          " ",
-          ["count"],
-          "개 스택, 병합됨"
-        ]
-      }
-    ]
-  ],
-  "6b76175b7c5c7080": [
-    [
-      "others",
-      "plural",
-      {
-        "other": [["tooltip"], " 외 ", ["others"], "개 연결됨, 전체 상태 열림"]
-      }
-    ]
-  ],
-  "0e697d50e6e5b9ae": [
-    [
-      "others",
-      "plural",
-      {
-        "other": [["tooltip"], " 외 ", ["others"], "개 연결됨, 전체 상태 초안"]
-      }
-    ]
-  ],
-  "4cbc54dbe086dd0b": [
-    [
-      "others",
-      "plural",
-      {
-        "other": [["tooltip"], " 외 ", ["others"], "개 연결됨, 전체 상태 닫힘"]
-      }
-    ]
-  ],
-  "72d4dd9bec240b93": [
-    [
-      "others",
-      "plural",
-      {
-        "other": [["tooltip"], " 외 ", ["others"], "개 연결됨, 전체 상태 병합됨"]
-      }
-    ]
-  ],
   "7c626c1b827282e6": [
     [
       "term",
@@ -7774,6 +7650,39 @@
     " #",
     ["number"],
     ", 상태 대기 중"
+  ],
+  "47027ac211105f4e": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [
+          ["tooltip"],
+          ", ",
+          [
+            "term",
+            "select",
+            {
+              "cr": "변경 요청",
+              "mr": "병합 요청",
+              "other": "풀 리퀘스트"
+            }
+          ],
+          " ",
+          ["count"],
+          "개 스택에 포함"
+        ]
+      }
+    ]
+  ],
+  "bae78da205f2e187": [
+    [
+      "others",
+      "plural",
+      {
+        "other": [["tooltip"], " 외 ", ["others"], "개 연결됨"]
+      }
+    ]
   ],
   "07c842b71b071d03": [["tooltipLead"], ": ", ["title"]],
   "81a0a9e28d128393": "터미널 프로세스 실행 중",
