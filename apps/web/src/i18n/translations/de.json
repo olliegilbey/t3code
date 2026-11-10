@@ -3899,41 +3899,6 @@
   "54fccb6e1ebbd42a": [["label"], ":"],
   "3e597ec938e7551b": "Du:",
   "a1fbf2422c588292": "Agent:",
-  "c8e177b9b0598ec7": [
-    [
-      "count",
-      "plural",
-      { "one": ["Stack aus ", ["count"], " ", ["term", "select", { "cr": "Änderungsanfrage", "mr": "Merge Request", "other": "Pull Request" }], ", offen"], "other": ["Stack aus ", ["count"], " ", ["term", "select", { "cr": "Änderungsanfragen", "mr": "Merge Requests", "other": "Pull Requests" }], ", offen"] }
-    ]
-  ],
-  "2278f65910506846": [
-    [
-      "count",
-      "plural",
-      { "one": ["Stack aus ", ["count"], " ", ["term", "select", { "cr": "Änderungsanfrage", "mr": "Merge Request", "other": "Pull Request" }], ", Entwurf"], "other": ["Stack aus ", ["count"], " ", ["term", "select", { "cr": "Änderungsanfragen", "mr": "Merge Requests", "other": "Pull Requests" }], ", Entwurf"] }
-    ]
-  ],
-  "dc79281c33ab3e2a": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Stack aus ", ["count"], " ", ["term", "select", { "cr": "Änderungsanfrage", "mr": "Merge Request", "other": "Pull Request" }], ", geschlossen"],
-        "other": ["Stack aus ", ["count"], " ", ["term", "select", { "cr": "Änderungsanfragen", "mr": "Merge Requests", "other": "Pull Requests" }], ", geschlossen"]
-      }
-    ]
-  ],
-  "4f49577c70e87d24": [
-    [
-      "count",
-      "plural",
-      { "one": ["Stack aus ", ["count"], " ", ["term", "select", { "cr": "Änderungsanfrage", "mr": "Merge Request", "other": "Pull Request" }], ", gemergt"], "other": ["Stack aus ", ["count"], " ", ["term", "select", { "cr": "Änderungsanfragen", "mr": "Merge Requests", "other": "Pull Requests" }], ", gemergt"] }
-    ]
-  ],
-  "6b76175b7c5c7080": [["others", "plural", { "one": [["tooltip"], " und ", ["others"], " weiterer verknüpft; insgesamt offen"], "other": [["tooltip"], " und ", ["others"], " weitere verknüpft; insgesamt offen"] }]],
-  "0e697d50e6e5b9ae": [["others", "plural", { "one": [["tooltip"], " und ", ["others"], " weiterer verknüpft; insgesamt Entwurf"], "other": [["tooltip"], " und ", ["others"], " weitere verknüpft; insgesamt Entwurf"] }]],
-  "4cbc54dbe086dd0b": [["others", "plural", { "one": [["tooltip"], " und ", ["others"], " weiterer verknüpft; insgesamt geschlossen"], "other": [["tooltip"], " und ", ["others"], " weitere verknüpft; insgesamt geschlossen"] }]],
-  "72d4dd9bec240b93": [["others", "plural", { "one": [["tooltip"], " und ", ["others"], " weiterer verknüpft; insgesamt gemergt"], "other": [["tooltip"], " und ", ["others"], " weitere verknüpft; insgesamt gemergt"] }]],
   "7c626c1b827282e6": [["term", "select", { "cr": "Änderungsanfrage offen", "mr": "MR offen", "other": "PR offen" }]],
   "67f48ea219837606": [["term", "select", { "cr": ["Änderungsanfrage #", ["number"], " – Offen"], "mr": ["MR #", ["number"], " – Offen"], "other": ["PR #", ["number"], " – Offen"] }]],
   "439345325a9ae520": [["term", "select", { "cr": "Änderungsanfrage Entwurf", "mr": "MR Entwurf", "other": "PR Entwurf" }]],
@@ -13254,5 +13219,16 @@
   "bb1270b2126e33f3": ["Auf ", ["count"], " Umgebungen"],
   "7411bdeb7cecff5d": ["Alle anderen Clients auf ", ["environment"], " abmelden?"],
   "a3ba97233cdeb61c": ["Alle anderen Clients auf ", ["count"], " Umgebungen abmelden?"],
-  "5effc6199cade99e": ["Verknüpfungen von anderen Rechnern funktionieren dann nicht mehr: ", ["machines"], "."]
+  "5effc6199cade99e": ["Verknüpfungen von anderen Rechnern funktionieren dann nicht mehr: ", ["machines"], "."],
+  "47027ac211105f4e": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["tooltip"], ", in einem Stack aus ", ["count"], " ", ["term", "select", { "cr": "Änderungsanfrage", "mr": "Merge Request", "other": "Pull Request" }]],
+        "other": [["tooltip"], ", in einem Stack aus ", ["count"], " ", ["term", "select", { "cr": "Änderungsanfragen", "mr": "Merge Requests", "other": "Pull Requests" }]]
+      }
+    ]
+  ],
+  "bae78da205f2e187": [["others", "plural", { "one": [["tooltip"], " und ", ["others"], " weiterer verknüpft"], "other": [["tooltip"], " und ", ["others"], " weitere verknüpft"] }]]
 }

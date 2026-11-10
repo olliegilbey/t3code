@@ -5831,82 +5831,6 @@
       }
     ]
   ],
-  "8ecfa2d0860e1232": [
-    [
-      "term",
-      "select",
-      {
-        "cr": [
-          [
-            "count",
-            "plural",
-            {
-              "one": [["count"], " solicitud de cambios en la pila, ", ["state", "select", { "draft": "borrador", "merged": "fusionada", "open": "abierta", "other": "cerrada", "pending": "estado pendiente" }]],
-              "other": [["count"], " solicitudes de cambios en la pila, ", ["state", "select", { "draft": "borrador", "merged": "fusionadas", "open": "abiertas", "other": "cerradas", "pending": "estado pendiente" }]]
-            }
-          ]
-        ],
-        "mr": [
-          [
-            "count",
-            "plural",
-            {
-              "one": [["count"], " merge request en la pila, ", ["state", "select", { "draft": "borrador", "merged": "fusionada", "open": "abierta", "other": "cerrada", "pending": "estado pendiente" }]],
-              "other": [["count"], " merge requests en la pila, ", ["state", "select", { "draft": "borrador", "merged": "fusionadas", "open": "abiertas", "other": "cerradas", "pending": "estado pendiente" }]]
-            }
-          ]
-        ],
-        "other": [
-          [
-            "count",
-            "plural",
-            {
-              "one": [["count"], " pull request en la pila, ", ["state", "select", { "draft": "borrador", "merged": "fusionada", "open": "abierta", "other": "cerrada", "pending": "estado pendiente" }]],
-              "other": [["count"], " pull requests en la pila, ", ["state", "select", { "draft": "borrador", "merged": "fusionadas", "open": "abiertas", "other": "cerradas", "pending": "estado pendiente" }]]
-            }
-          ]
-        ]
-      }
-    ]
-  ],
-  "dfcd30bae1af67d3": [
-    [
-      "term",
-      "select",
-      {
-        "cr": [
-          [
-            "count",
-            "plural",
-            {
-              "one": [["count"], " solicitud de cambios vinculada, en conjunto ", ["state", "select", { "draft": "borrador", "merged": "fusionada", "open": "abierta", "other": "cerrada", "pending": "estado pendiente" }]],
-              "other": [["count"], " solicitudes de cambios vinculadas, en conjunto ", ["state", "select", { "draft": "borrador", "merged": "fusionadas", "open": "abiertas", "other": "cerradas", "pending": "estado pendiente" }]]
-            }
-          ]
-        ],
-        "mr": [
-          [
-            "count",
-            "plural",
-            {
-              "one": [["count"], " merge request vinculada, en conjunto ", ["state", "select", { "draft": "borrador", "merged": "fusionada", "open": "abierta", "other": "cerrada", "pending": "estado pendiente" }]],
-              "other": [["count"], " merge requests vinculadas, en conjunto ", ["state", "select", { "draft": "borrador", "merged": "fusionadas", "open": "abiertas", "other": "cerradas", "pending": "estado pendiente" }]]
-            }
-          ]
-        ],
-        "other": [
-          [
-            "count",
-            "plural",
-            {
-              "one": [["count"], " pull request vinculada, en conjunto ", ["state", "select", { "draft": "borrador", "merged": "fusionada", "open": "abierta", "other": "cerrada", "pending": "estado pendiente" }]],
-              "other": [["count"], " pull requests vinculadas, en conjunto ", ["state", "select", { "draft": "borrador", "merged": "fusionadas", "open": "abiertas", "other": "cerradas", "pending": "estado pendiente" }]]
-            }
-          ]
-        ]
-      }
-    ]
-  ],
   "d11234c744676a1e": ["Mostrar ", ["label"]],
   "7a1900b7ac10f58e": ["Abrir ", ["label"]],
   "7c2deafa0f649acf": ["Quita adjuntos del borrador antes de restaurar este mensaje. Los mensajes pueden tener como máximo ", ["max"], " adjuntos."],
@@ -8237,5 +8161,16 @@
   "bb1270b2126e33f3": ["En ", ["count"], " entornos"],
   "7411bdeb7cecff5d": ["¿Cerrar la sesión de los demás clientes en ", ["environment"], "?"],
   "a3ba97233cdeb61c": ["¿Cerrar la sesión de los demás clientes en ", ["count"], " entornos?"],
-  "5effc6199cade99e": ["Los vínculos de otros equipos dejan de funcionar: ", ["machines"], "."]
+  "5effc6199cade99e": ["Los vínculos de otros equipos dejan de funcionar: ", ["machines"], "."],
+  "877ba665780ce922": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["shown"], ", en una pila de ", ["count"], " ", ["term", "select", { "cr": "solicitudes de cambios", "mr": "merge requests", "other": "pull requests" }]],
+        "other": [["shown"], ", en una pila de ", ["count"], " ", ["term", "select", { "cr": "solicitudes de cambios", "mr": "merge requests", "other": "pull requests" }]]
+      }
+    ]
+  ],
+  "743d5c743faab220": [["others", "plural", { "one": [["shown"], " y ", ["others"], " vinculada más"], "other": [["shown"], " y ", ["others"], " vinculadas más"] }]]
 }
