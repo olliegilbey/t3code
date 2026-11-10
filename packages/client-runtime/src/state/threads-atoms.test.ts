@@ -142,6 +142,7 @@ const makeHarness = Effect.fn("TestThreadAtoms.makeHarness")(function* (options?
     followServerLabel: () => Effect.succeedNone,
     removeRelayEnvironments: () => Effect.die("Unexpected environment removal"),
     retryNow: () => Effect.void,
+    reconnect: () => Effect.void,
     setEnabled: () => Effect.die("Unexpected environment toggle"),
     setPinned: () => Effect.die("Unexpected environment pin"),
     setCompatibility: () => Effect.die("Unexpected compatibility update"),
