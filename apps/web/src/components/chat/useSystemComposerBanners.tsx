@@ -235,10 +235,10 @@ export function useSystemComposerBanners(input: SystemComposerBannersInput) {
         actions: (
           <>
             {disconnectAction}
+            {/* Enabled while connecting too: an SSH login can wait on a prompt that has gone. */}
             <Button
               size="xs"
               variant="ghost"
-              disabled={!signInMissing && unavailableConnection.phase === "connecting"}
               onClick={() =>
                 signInMissing
                   ? retryClerkLoad()
