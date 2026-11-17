@@ -1464,13 +1464,15 @@ const canBind = (port) =>
     });
   });
 
+  // PATH carries through for hosts whose node is outside the shell's default path.
+  const hostPath = process.env.PATH ?? "";
   const runScript = (home: string, args: ReadonlyArray<string>) =>
     Effect.gen(function* () {
       const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
       // Effect kills a detached command's process group on nonzero exit. A failed SSH
       // command cannot signal the server on the other machine.
       const child = yield* spawner.spawn(
-        ChildProcess.make("sh", args, { env: { HOME: home }, detached: false }),
+        ChildProcess.make("sh", args, { env: { HOME: home, PATH: hostPath }, detached: false }),
       );
       const collect = (stream: Stream.Stream<Uint8Array, PlatformError.PlatformError>) =>
         stream.pipe(Stream.decodeText(), Stream.mkString);
