@@ -514,7 +514,7 @@ export function AppSidebarLayout({
         <BackgroundThreadAnnouncer />
         <RecentThreadSwitcher />
         <SidebarControl showSidebar={showSidebar} />
-        {isElectron ? <HistorySwipeNavigation /> : null}
+        <HistorySwipeNavigation history={isElectron} />
       </SidebarProvider>
     </PanelAnimationSuppressionProvider>
   );
