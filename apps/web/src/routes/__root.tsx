@@ -46,6 +46,7 @@ import { Button } from "../components/ui/button";
 import { StandalonePage, StandalonePageHeader } from "../components/ui/standalone-page";
 import { SharedTooltipProvider } from "../components/ui/shared-tooltip";
 import { AnchoredToastProvider, ToastProvider } from "../components/ui/toast";
+import { InlineCodeCopyButton } from "../components/chat/InlineCodeCopyButton";
 import { isElectron } from "../env";
 import { useClientSettings } from "../hooks/useSettings";
 import {
@@ -161,6 +162,7 @@ function RootRouteView() {
             thread, panel or message pay for tooltips nobody hovers. */}
         <SharedTooltipProvider>
           <RootRouteBranch />
+          <InlineCodeCopyButton />
         </SharedTooltipProvider>
       </AnchoredToastProvider>
     </ToastProvider>
