@@ -22383,5 +22383,14 @@
   "08ec49219b8af68b": "Lister cette image disque nécessite plus de 128 Mo de données.",
   "4759a926847895e6": "Cette image disque contient plus de 100 000 entrées.",
   "329513aa4f6f5551": "Cette image disque utilise un format de compression impossible à prévisualiser. Les images zlib et ADC sont prises en charge.",
-  "9f09c8b236bb151d": "Ce fichier est stocké compressé et ne peut pas être prévisualisé."
+  "9f09c8b236bb151d": "Ce fichier est stocké compressé et ne peut pas être prévisualisé.",
+  "b65f546320c59731": "Teinte chaque conversation selon l'environnement où elle s'exécute. Les couleurs sont enregistrées sur chaque environnement, donc tous les appareils les affichent. Tant que vous n'en choisissez pas, les environnements prennent le bleu canard, puis l'indigo, puis les couleurs de votre thème.",
+  "96ded3eb487e8dd7": "Réinitialiser les dégradés d'environnement",
+  "69fe791c065ad726": "Dégradés d'environnement",
+  "49eef0eedc521de3": "Connectez-vous à cet environnement pour changer son dégradé.",
+  "8e3302225aac2fb6": "Mettez à jour cet environnement pour changer son dégradé.",
+  "aea976d2a7f10afd": [["environment"], " : haut du dégradé"],
+  "86b08d1a78ad44a0": [["environment"], " : bas du dégradé"],
+  "325fda463bf29047": ["Réinitialiser le dégradé de ", ["environment"]],
+  "3325de93e2654ac3": "fond teinte couleur machine distant serveur devbox local ssh identifier"
 }

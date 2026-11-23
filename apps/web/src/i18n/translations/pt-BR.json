@@ -22288,5 +22288,14 @@
   "08ec49219b8af68b": "Listar esta imagem de disco exige mais de 128 MB de dados.",
   "4759a926847895e6": "Esta imagem de disco contém mais de 100.000 itens.",
   "329513aa4f6f5551": "Esta imagem de disco usa um formato de compressão que não pode ser pré-visualizado. Imagens zlib e ADC são compatíveis.",
-  "9f09c8b236bb151d": "Este arquivo está armazenado compactado e não pode ser pré-visualizado."
+  "9f09c8b236bb151d": "Este arquivo está armazenado compactado e não pode ser pré-visualizado.",
+  "b65f546320c59731": "Colore cada conversa de acordo com o ambiente em que ela roda. As cores ficam salvas em cada ambiente, então todos os dispositivos as mostram. Até você escolher algumas, os ambientes recebem verde-azulado, depois índigo e depois as cores do seu tema.",
+  "96ded3eb487e8dd7": "Redefinir os degradês de ambiente",
+  "69fe791c065ad726": "Degradês de ambiente",
+  "49eef0eedc521de3": "Conecte-se a este ambiente para mudar o degradê dele.",
+  "8e3302225aac2fb6": "Atualize este ambiente para mudar o degradê dele.",
+  "aea976d2a7f10afd": [["environment"], ": topo do degradê"],
+  "86b08d1a78ad44a0": [["environment"], ": base do degradê"],
+  "325fda463bf29047": ["Redefinir o degradê de ", ["environment"]],
+  "3325de93e2654ac3": "fundo tom cor máquina remoto servidor devbox local ssh identificar"
 }

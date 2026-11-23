@@ -21984,5 +21984,14 @@
   "08ec49219b8af68b": "Listing this disk image needs more than 128 MB of data.",
   "4759a926847895e6": "This disk image contains more than 100,000 entries.",
   "329513aa4f6f5551": "This disk image uses a compression format that cannot be previewed. Zlib and ADC images are supported.",
-  "9f09c8b236bb151d": "This file is stored compressed and cannot be previewed."
+  "9f09c8b236bb151d": "This file is stored compressed and cannot be previewed.",
+  "b65f546320c59731": "Tint each conversation by the environment it runs on. Colors are saved on each environment, so every device shows them. Until you pick some, environments take teal, then indigo, then your theme's colors.",
+  "96ded3eb487e8dd7": "Reset environment gradients to default",
+  "69fe791c065ad726": "Environment gradients",
+  "49eef0eedc521de3": "Connect to this environment to change its gradient.",
+  "8e3302225aac2fb6": "Update this environment to change its gradient.",
+  "aea976d2a7f10afd": [["environment"], " gradient top"],
+  "86b08d1a78ad44a0": [["environment"], " gradient bottom"],
+  "325fda463bf29047": ["Reset ", ["environment"], " gradient to default"],
+  "3325de93e2654ac3": "background tint color colour machine remote server devbox local ssh identify"
 }
