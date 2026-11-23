@@ -23601,5 +23601,14 @@
   "0a29678f5952bd2d": "derecho lateral panel diff cambios navegador redimensionar tamaño cada todos hilos",
   "b782e83d7a9d58a7": "Usa un mismo ancho para el panel derecho en todos los hilos. Si está desactivado, cada hilo conserva su propio ancho.",
   "73002d07c97d5cdf": "Restablecer el ancho de panel compartido al valor predeterminado",
-  "7617d40445b3d64c": "Usar el mismo ancho del panel derecho en todos los hilos"
+  "7617d40445b3d64c": "Usar el mismo ancho del panel derecho en todos los hilos",
+  "b65f546320c59731": "Tiñe cada conversación según el entorno en el que se ejecuta. Los colores se guardan en cada entorno, así que todos los dispositivos los muestran. Hasta que elijas algunos, los entornos usan verde azulado, luego índigo y luego los colores de tu tema.",
+  "96ded3eb487e8dd7": "Restablecer los degradados de entorno",
+  "69fe791c065ad726": "Degradados de entorno",
+  "49eef0eedc521de3": "Conéctate a este entorno para cambiar su degradado.",
+  "8e3302225aac2fb6": "Actualiza este entorno para cambiar su degradado.",
+  "aea976d2a7f10afd": [["environment"], ": parte superior del degradado"],
+  "86b08d1a78ad44a0": [["environment"], ": parte inferior del degradado"],
+  "325fda463bf29047": ["Restablecer el degradado de ", ["environment"]],
+  "3325de93e2654ac3": "fondo tinte color máquina remoto servidor devbox local ssh identificar"
 }
