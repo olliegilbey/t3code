@@ -13282,5 +13282,14 @@
   "c9df28d0ed60a48e": "Det gick inte att göra den till en vanlig tråd",
   "028a5f6cf861a4da": "Gör till vanlig tråd",
   "ebf7cdb4da8f6c59": "Det finns inget tillgängligt projekt på den här maskinen.",
-  "38785e57e9d383b9": "Lägg till projekt och flytta"
+  "38785e57e9d383b9": "Lägg till projekt och flytta",
+  "c6b8861640e15af4": "Tonar varje konversation efter miljön den körs i. Färgerna sparas i varje miljö, så alla enheter visar dem. Tills du väljer några får miljöerna blågrönt, sedan indigo och sedan temats färger.",
+  "bb7dff7020cd2a12": "Återställ miljögradienter",
+  "135acbea8689c1c7": "Miljögradienter",
+  "e8c24013ed827b79": "Anslut till den här miljön för att ändra dess gradient.",
+  "bc7dd11c0cee1ac1": "Uppdatera den här miljön för att ändra dess gradient.",
+  "a6e5e2a52de1f8e5": "{environment}: gradientens överkant",
+  "7eedb666e1fc6555": "{environment}: gradientens underkant",
+  "8e69601a0ac80bea": "Återställ gradienten för {environment}",
+  "4a11941db96fdb24": "bakgrund ton färg maskin fjärr server devbox lokal ssh identifiera"
 }

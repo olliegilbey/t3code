@@ -13283,5 +13283,14 @@
   "c9df28d0ed60a48e": "Could not make it a normal thread",
   "028a5f6cf861a4da": "Make it a normal thread",
   "ebf7cdb4da8f6c59": "No project is available on this machine.",
-  "38785e57e9d383b9": "Add project and move"
+  "38785e57e9d383b9": "Add project and move",
+  "c6b8861640e15af4": "Tint each conversation by the environment it runs on. Colors are saved on each environment, so every device shows them. Until you pick some, environments take teal, then indigo, then your theme's colors.",
+  "bb7dff7020cd2a12": "Reset environment gradients to default",
+  "135acbea8689c1c7": "Environment gradients",
+  "e8c24013ed827b79": "Connect to this environment to change its gradient.",
+  "bc7dd11c0cee1ac1": "Update this environment to change its gradient.",
+  "a6e5e2a52de1f8e5": "{environment} gradient top",
+  "7eedb666e1fc6555": "{environment} gradient bottom",
+  "8e69601a0ac80bea": "Reset {environment} gradient to default",
+  "4a11941db96fdb24": "background tint color colour machine remote server devbox local ssh identify"
 }
