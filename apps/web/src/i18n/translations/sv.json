@@ -22071,5 +22071,14 @@
   "8a7fde7c3ead39fc": "Granskningsguiden är klar",
   "6d7f7e9d1c304fbf": "Granskningsguiden misslyckades",
   "3c0251c48f1b09b1": "Öppna guiden",
-  "f105ebba00bd4f07": "Kunde inte starta en granskningsguide"
+  "f105ebba00bd4f07": "Kunde inte starta en granskningsguide",
+  "b65f546320c59731": "Tonar varje konversation efter miljön den körs i. Färgerna sparas i varje miljö, så alla enheter visar dem. Tills du väljer några får miljöerna blågrönt, sedan indigo och sedan temats färger.",
+  "96ded3eb487e8dd7": "Återställ miljögradienter",
+  "69fe791c065ad726": "Miljögradienter",
+  "49eef0eedc521de3": "Anslut till den här miljön för att ändra dess gradient.",
+  "8e3302225aac2fb6": "Uppdatera den här miljön för att ändra dess gradient.",
+  "aea976d2a7f10afd": [["environment"], ": gradientens överkant"],
+  "86b08d1a78ad44a0": [["environment"], ": gradientens underkant"],
+  "325fda463bf29047": ["Återställ gradienten för ", ["environment"]],
+  "3325de93e2654ac3": "bakgrund ton färg maskin fjärr server devbox lokal ssh identifiera"
 }

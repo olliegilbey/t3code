@@ -22275,5 +22275,14 @@
   "8a7fde7c3ead39fc": "Review-Leitfaden bereit",
   "6d7f7e9d1c304fbf": "Review-Leitfaden fehlgeschlagen",
   "3c0251c48f1b09b1": "Leitfaden öffnen",
-  "f105ebba00bd4f07": "Review-Leitfaden konnte nicht gestartet werden"
+  "f105ebba00bd4f07": "Review-Leitfaden konnte nicht gestartet werden",
+  "b65f546320c59731": "Tönt jede Unterhaltung nach der Umgebung, in der sie läuft. Die Farben werden in jeder Umgebung gespeichert, also zeigt jedes Gerät sie. Bis du welche wählst, bekommen Umgebungen Petrol, dann Indigo, dann die Farben deines Designs.",
+  "96ded3eb487e8dd7": "Umgebungsverläufe auf Standard zurücksetzen",
+  "69fe791c065ad726": "Umgebungsverläufe",
+  "49eef0eedc521de3": "Verbinde dich mit dieser Umgebung, um ihren Verlauf zu ändern.",
+  "8e3302225aac2fb6": "Aktualisiere diese Umgebung, um ihren Verlauf zu ändern.",
+  "aea976d2a7f10afd": [["environment"], ": Verlauf oben"],
+  "86b08d1a78ad44a0": [["environment"], ": Verlauf unten"],
+  "325fda463bf29047": ["Verlauf von ", ["environment"], " auf Standard zurücksetzen"],
+  "3325de93e2654ac3": "hintergrund tönung farbe rechner remote server devbox lokal ssh erkennen"
 }

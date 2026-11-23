@@ -22221,5 +22221,14 @@
   "8a7fde7c3ead39fc": "Guia de revisão pronto",
   "6d7f7e9d1c304fbf": "O guia de revisão falhou",
   "3c0251c48f1b09b1": "Abrir guia",
-  "f105ebba00bd4f07": "Não foi possível iniciar um guia de revisão"
+  "f105ebba00bd4f07": "Não foi possível iniciar um guia de revisão",
+  "b65f546320c59731": "Colore cada conversa de acordo com o ambiente em que ela roda. As cores ficam salvas em cada ambiente, então todos os dispositivos as mostram. Até você escolher algumas, os ambientes recebem verde-azulado, depois índigo e depois as cores do seu tema.",
+  "96ded3eb487e8dd7": "Redefinir os degradês de ambiente",
+  "69fe791c065ad726": "Degradês de ambiente",
+  "49eef0eedc521de3": "Conecte-se a este ambiente para mudar o degradê dele.",
+  "8e3302225aac2fb6": "Atualize este ambiente para mudar o degradê dele.",
+  "aea976d2a7f10afd": [["environment"], ": topo do degradê"],
+  "86b08d1a78ad44a0": [["environment"], ": base do degradê"],
+  "325fda463bf29047": ["Redefinir o degradê de ", ["environment"]],
+  "3325de93e2654ac3": "fundo tom cor máquina remoto servidor devbox local ssh identificar"
 }

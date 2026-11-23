@@ -22207,5 +22207,14 @@
   "8a7fde7c3ead39fc": "Guía de revisión lista",
   "6d7f7e9d1c304fbf": "Falló la guía de revisión",
   "3c0251c48f1b09b1": "Abrir guía",
-  "f105ebba00bd4f07": "No se pudo iniciar una guía de revisión"
+  "f105ebba00bd4f07": "No se pudo iniciar una guía de revisión",
+  "b65f546320c59731": "Tiñe cada conversación según el entorno en el que se ejecuta. Los colores se guardan en cada entorno, así que todos los dispositivos los muestran. Hasta que elijas algunos, los entornos usan verde azulado, luego índigo y luego los colores de tu tema.",
+  "96ded3eb487e8dd7": "Restablecer los degradados de entorno",
+  "69fe791c065ad726": "Degradados de entorno",
+  "49eef0eedc521de3": "Conéctate a este entorno para cambiar su degradado.",
+  "8e3302225aac2fb6": "Actualiza este entorno para cambiar su degradado.",
+  "aea976d2a7f10afd": [["environment"], ": parte superior del degradado"],
+  "86b08d1a78ad44a0": [["environment"], ": parte inferior del degradado"],
+  "325fda463bf29047": ["Restablecer el degradado de ", ["environment"]],
+  "3325de93e2654ac3": "fondo tinte color máquina remoto servidor devbox local ssh identificar"
 }
