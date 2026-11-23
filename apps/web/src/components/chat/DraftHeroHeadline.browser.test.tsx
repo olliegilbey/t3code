@@ -9,11 +9,13 @@ import { page, userEvent } from "vite-plus/test/browser";
 // The draft route loads ChatView lazily; importing it here keeps its first transform out of the test's timeout.
 import "~/components/ChatView";
 import { DraftId, useComposerDraftStore } from "~/composerDraftStore";
+import { __setClientSettingsForTests, getClientSettings } from "~/hooks/useSettings";
 import {
   ENVIRONMENT_ID,
   PROJECT_ID,
   answerRpc,
   installFakeEnvironment,
+  threadWithHistory,
   type FakeDriver,
 } from "../../../test/fakeEnvironment";
 import { openApp } from "../../../test/openApp";
@@ -87,4 +89,18 @@ it("lays a right-to-left project name out right to left in the project tooltip",
     expect(tooltip.element().closest("[data-slot='tooltip-popup']")).not.toBeNull();
   });
   expect(tooltip.element().closest("[dir]")?.getAttribute("dir")).toBe("rtl");
+});
+
+it("paints the chat column with its environment's gradient", async () => {
+  const thread = threadWithHistory("environment-gradient", 1);
+  using _environment = installFakeEnvironment([thread]);
+  await using _app = await openApp(`/${ENVIRONMENT_ID}/${thread.id}`, () =>
+    __setClientSettingsForTests({ ...getClientSettings(), environmentGradients: true }),
+  );
+  await expect.element(page.getByRole("region", { name: "Conversation" })).toBeVisible();
+
+  // The column's own style props must not replace the gradient's colors.
+  const column = document.querySelector<HTMLElement>("[data-chat-column]");
+  expect(column?.dataset.environmentGradient).toBe("preset");
+  expect(column?.style.getPropertyValue("--environment-gradient-source")).not.toBe("");
 });

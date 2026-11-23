@@ -5,6 +5,7 @@ import { type ReactNode } from "react";
 
 import { act, render } from "../../../test/render";
 import { ProviderAccentColorPicker } from "./ProviderAccentColorPicker";
+import { ThemeColorPicker } from "./ThemeColorPicker";
 
 const HUE = "Accent color hue";
 
@@ -37,6 +38,23 @@ async function press(label: string, key: string, shift = false) {
   await act(async () => target.focus());
   await userEvent.keyboard(shift ? `{Shift>}{${key}}{/Shift}` : `{${key}}`);
 }
+
+describe("theme color picker", () => {
+  it("ends an open edit when the picker unmounts", async () => {
+    const onChange = vi.fn();
+    const onEditEnd = vi.fn();
+    await using screen = await renderPicker(
+      <ThemeColorPicker label="Top" value="#ff0000" onChange={onChange} onEditEnd={onEditEnd} />,
+    );
+    await userEvent.click(byLabel("Choose Top color"));
+    await vi.waitFor(() => byLabel("Top hue"));
+    await userEvent.fill(byLabel("Top picker hex value"), "#00ff00");
+
+    await screen.rerender(<></>);
+    expect(onChange).toHaveBeenLastCalledWith("#00ff00");
+    expect(onEditEnd).toHaveBeenCalledOnce();
+  });
+});
 
 describe("provider accent color picker", () => {
   it("keeps live color editing and allows clearing back to unset", async () => {
