@@ -24847,5 +24847,14 @@
   "020d18c320e5dd3f": "Przenieś niżej",
   "f706aecb14cff5d5": ["Wejście: ", ["tokens"], ", ", ["cached"], " z pamięci podręcznej"],
   "4dfea773d58f15a8": ["Wejście: ", ["tokens"]],
-  "a9de1f058a7e1f55": ["Wyjście: ", ["tokens"]]
+  "a9de1f058a7e1f55": ["Wyjście: ", ["tokens"]],
+  "b65f546320c59731": "Barwi każdą rozmowę według środowiska, w którym działa. Kolory są zapisywane w każdym środowisku, więc widać je na każdym urządzeniu. Dopóki ich nie wybierzesz, środowiska dostają kolor morski, potem indygo, a potem kolory motywu.",
+  "96ded3eb487e8dd7": "Przywróć domyślne gradienty środowisk",
+  "69fe791c065ad726": "Gradienty środowisk",
+  "49eef0eedc521de3": "Połącz się z tym środowiskiem, aby zmienić jego gradient.",
+  "8e3302225aac2fb6": "Zaktualizuj to środowisko, aby zmienić jego gradient.",
+  "aea976d2a7f10afd": [["environment"], ": góra gradientu"],
+  "86b08d1a78ad44a0": [["environment"], ": dół gradientu"],
+  "325fda463bf29047": ["Przywróć domyślny gradient: ", ["environment"]],
+  "3325de93e2654ac3": "tło odcień kolor barwa maszyna zdalny serwer devbox lokalny ssh identyfikacja"
 }

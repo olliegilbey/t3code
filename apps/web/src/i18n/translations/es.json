@@ -23291,5 +23291,14 @@
   "020d18c320e5dd3f": "Bajar",
   "f706aecb14cff5d5": ["Entrada: ", ["tokens"], ", ", ["cached"], " en caché"],
   "4dfea773d58f15a8": ["Entrada: ", ["tokens"]],
-  "a9de1f058a7e1f55": ["Salida: ", ["tokens"]]
+  "a9de1f058a7e1f55": ["Salida: ", ["tokens"]],
+  "b65f546320c59731": "Tiñe cada conversación según el entorno en el que se ejecuta. Los colores se guardan en cada entorno, así que todos los dispositivos los muestran. Hasta que elijas algunos, los entornos usan verde azulado, luego índigo y luego los colores de tu tema.",
+  "96ded3eb487e8dd7": "Restablecer los degradados de entorno",
+  "69fe791c065ad726": "Degradados de entorno",
+  "49eef0eedc521de3": "Conéctate a este entorno para cambiar su degradado.",
+  "8e3302225aac2fb6": "Actualiza este entorno para cambiar su degradado.",
+  "aea976d2a7f10afd": [["environment"], ": parte superior del degradado"],
+  "86b08d1a78ad44a0": [["environment"], ": parte inferior del degradado"],
+  "325fda463bf29047": ["Restablecer el degradado de ", ["environment"]],
+  "3325de93e2654ac3": "fondo tinte color máquina remoto servidor devbox local ssh identificar"
 }
