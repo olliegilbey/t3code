@@ -23030,5 +23030,14 @@
   "fdce7a834dd0dc4e": "In eigenem Fenster öffnen",
   "3c308ae0ad70a2b1": "Klicke mit der rechten Maustaste auf einen Thread, um ihn in einem eigenen Fenster zu öffnen.",
   "d5955ff43dc976f4": "Thread-Pop-out-Fenster",
-  "0419a86dcbff1088": "beta popout ablösen schwebend eigenständig thread fenster"
+  "0419a86dcbff1088": "beta popout ablösen schwebend eigenständig thread fenster",
+  "b65f546320c59731": "Tönt jede Unterhaltung nach der Umgebung, in der sie läuft. Die Farben werden in jeder Umgebung gespeichert, also zeigt jedes Gerät sie. Bis du welche wählst, bekommen Umgebungen Petrol, dann Indigo, dann die Farben deines Designs.",
+  "96ded3eb487e8dd7": "Umgebungsverläufe auf Standard zurücksetzen",
+  "69fe791c065ad726": "Umgebungsverläufe",
+  "49eef0eedc521de3": "Verbinde dich mit dieser Umgebung, um ihren Verlauf zu ändern.",
+  "8e3302225aac2fb6": "Aktualisiere diese Umgebung, um ihren Verlauf zu ändern.",
+  "aea976d2a7f10afd": [["environment"], ": Verlauf oben"],
+  "86b08d1a78ad44a0": [["environment"], ": Verlauf unten"],
+  "325fda463bf29047": ["Verlauf von ", ["environment"], " auf Standard zurücksetzen"],
+  "3325de93e2654ac3": "hintergrund tönung farbe rechner remote server devbox lokal ssh erkennen"
 }

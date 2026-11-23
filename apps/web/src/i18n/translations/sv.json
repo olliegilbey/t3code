@@ -22804,5 +22804,14 @@
   "fdce7a834dd0dc4e": "Öppna i eget fönster",
   "3c308ae0ad70a2b1": "Högerklicka på en tråd för att öppna den i ett eget fönster.",
   "d5955ff43dc976f4": "Fristående trådfönster",
-  "0419a86dcbff1088": "beta popout lossa flytande fristående tråd fönster"
+  "0419a86dcbff1088": "beta popout lossa flytande fristående tråd fönster",
+  "b65f546320c59731": "Tonar varje konversation efter miljön den körs i. Färgerna sparas i varje miljö, så alla enheter visar dem. Tills du väljer några får miljöerna blågrönt, sedan indigo och sedan temats färger.",
+  "96ded3eb487e8dd7": "Återställ miljögradienter",
+  "69fe791c065ad726": "Miljögradienter",
+  "49eef0eedc521de3": "Anslut till den här miljön för att ändra dess gradient.",
+  "8e3302225aac2fb6": "Uppdatera den här miljön för att ändra dess gradient.",
+  "aea976d2a7f10afd": [["environment"], ": gradientens överkant"],
+  "86b08d1a78ad44a0": [["environment"], ": gradientens underkant"],
+  "325fda463bf29047": ["Återställ gradienten för ", ["environment"]],
+  "3325de93e2654ac3": "bakgrund ton färg maskin fjärr server devbox lokal ssh identifiera"
 }

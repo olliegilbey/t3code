@@ -52,6 +52,14 @@ export const ENVIRONMENT_NAME_MAX_LENGTH = 64;
 /** The name a server gives itself in settings; empty means its machine name. */
 export const EnvironmentName = TrimmedString.check(Schema.isMaxLength(ENVIRONMENT_NAME_MAX_LENGTH));
 
+const EnvironmentGradientColor = Schema.String.check(Schema.isPattern(/^#[0-9a-fA-F]{6}$/));
+/** The conversation background of threads on this environment, top to bottom. */
+export const EnvironmentGradient = Schema.Struct({
+  top: EnvironmentGradientColor,
+  bottom: EnvironmentGradientColor,
+});
+export type EnvironmentGradient = typeof EnvironmentGradient.Type;
+
 export const ExecutionEnvironmentPlatform = Schema.Struct({
   os: ExecutionEnvironmentPlatformOs,
   arch: ExecutionEnvironmentPlatformArch,
@@ -184,6 +192,7 @@ export const ExecutionEnvironmentCapabilities = Schema.Struct({
   environmentIcon: Schema.optionalKey(Schema.Boolean),
   /** Settings accept `environmentName`, and the descriptor's label follows it live. */
   environmentName: Schema.optionalKey(Schema.Boolean),
+  environmentGradient: Schema.optionalKey(Schema.Boolean),
   desktopAppUpdate: Schema.optionalKey(Schema.Boolean),
   /** The desktop app switches update tracks when a server update request names one. */
   desktopAppChannelSwitch: Schema.optionalKey(Schema.Boolean),
