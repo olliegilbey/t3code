@@ -6,6 +6,18 @@ In **Settings → Appearance** choose light, dark or system mode and a theme for
 - Enable **Render math** for LaTeX in replies and Markdown previews. Escape literal dollar signs with `\$`.
 - Set **Panel animations** to zero for instant transitions.
 
+## Environment gradients
+
+Turn on **Environment gradients** to tint each conversation by the environment it runs on, so a
+thread on a remote server looks different from one on this computer. Side-by-side chats each take
+their own environment's colors.
+
+Until you choose colors, environments take them in order: this computer gets teal, the next
+environment indigo, and later ones your theme's colors. That order belongs to each device. To make
+an environment look the same everywhere, pick its top and bottom colors. They are saved on that
+environment. The switch itself is saved separately on each device. This applies to the web and
+desktop clients.
+
 ## Custom themes
 
 On web and desktop, choose **Create theme** in **Settings → Appearance** to edit a palette, import a T3 Code or VS Code theme, or export your theme as JSON. An imported VS Code theme also colors code with its syntax colors.
