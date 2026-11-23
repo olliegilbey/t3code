@@ -456,6 +456,14 @@ const SETTINGS_SEARCH_ITEMS = [
     desktopOnly: true,
   },
   {
+    id: "environment-gradients",
+    title: msg("Environment gradients"),
+    to: "/settings/appearance",
+    searchTerms: [
+      msg("background tint color colour machine remote server devbox local ssh identify"),
+    ],
+  },
+  {
     id: "terminal-mode",
     title: msg("Terminal mode"),
     to: "/settings/appearance",
