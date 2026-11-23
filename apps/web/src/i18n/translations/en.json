@@ -23259,5 +23259,14 @@
   ],
   "1d39176684bf17b3": "Couldn't insert skill instructions. Choose a complete, readable local skill file.",
   "215ec8bfe5df602c": "Still inserting skill instructions into this message.",
-  "3f03e263cdc77407": "Send again once they appear in the draft."
+  "3f03e263cdc77407": "Send again once they appear in the draft.",
+  "b65f546320c59731": "Tint each conversation by the environment it runs on. Colors are saved on each environment, so every device shows them. Until you pick some, environments take teal, then indigo, then your theme's colors.",
+  "96ded3eb487e8dd7": "Reset environment gradients to default",
+  "69fe791c065ad726": "Environment gradients",
+  "49eef0eedc521de3": "Connect to this environment to change its gradient.",
+  "8e3302225aac2fb6": "Update this environment to change its gradient.",
+  "aea976d2a7f10afd": [["environment"], " gradient top"],
+  "86b08d1a78ad44a0": [["environment"], " gradient bottom"],
+  "325fda463bf29047": ["Reset ", ["environment"], " gradient to default"],
+  "3325de93e2654ac3": "background tint color colour machine remote server devbox local ssh identify"
 }
