@@ -88,6 +88,12 @@ updating itself. Both can run at once and use the same devbox server. The fork h
 `T3CODE_DESKTOP_PROFILE`), so window state and macOS permissions stay apart. Settings, sign-in and
 saved connections live in `~/.t3/userdata`, which both apps read.
 
+A fork-only setting does not survive the official app. Each save rewrites the whole of
+`client-settings.json` or `settings.json` through that app's schema, which drops keys it does not
+know. So a save in the official app, or its local server, erases the fork's settings: the
+Environment gradients switch turns off, and saved gradient colors go. A fork feature that adds a
+setting must expect this. Re-enable it in the fork app, or keep the setting out of those files.
+
 - `mac/setup.sh` runs once. It clones the fork to `~/code/t3code-build`, makes a signing
   certificate in its own keychain, and adds a LaunchAgent that runs `mac/build-app.sh` every hour.
 - `mac/build-app.sh` builds the newest `fork-build/*` tag when the Mac is on power, signs it, and
