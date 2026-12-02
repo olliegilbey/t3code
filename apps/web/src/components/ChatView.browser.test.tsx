@@ -1477,3 +1477,27 @@ it("picking /clear while editing a queued message does not arm a fresh session",
     .element(page.getByText("Your next message starts a fresh session"))
     .not.toBeInTheDocument();
 });
+
+it("paints the chat column with its environment's gradient", async () => {
+  const thread = threadWithHistory("environment-gradient", 1);
+  using _environment = installFakeEnvironment([thread]);
+  __setClientSettingsForTests({
+    ...DEFAULT_CLIENT_SETTINGS,
+    onboardingCompletedAt: "2026-01-01T00:00:00.000Z",
+    environmentGradients: true,
+  });
+  const router = getRouter(
+    createMemoryHistory({ initialEntries: [`/${ENVIRONMENT_ID}/${thread.id}`] }),
+  );
+  await router.load();
+  await using _app = await render(<AppRoot router={router} />, {
+    // AppRoot brings its own router.
+    router: false,
+  });
+  await expect.element(page.getByRole("region", { name: "Conversation" })).toBeVisible();
+
+  // The column's own style props must not replace the gradient's colors.
+  const column = document.querySelector<HTMLElement>("[data-chat-column]");
+  expect(column?.dataset.environmentGradient).toBe("preset");
+  expect(column?.style.getPropertyValue("--environment-gradient-source")).not.toBe("");
+});

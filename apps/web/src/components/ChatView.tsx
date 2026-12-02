@@ -3613,6 +3613,7 @@ export default function ChatView(props: ChatViewProps) {
         data-chat-column
         style={
           {
+            ...environmentGradient?.style,
             "--chat-header-height": embedded ? "0px" : "var(--workspace-topbar-height)",
           } as CSSProperties
         }
