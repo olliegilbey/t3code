@@ -43,6 +43,10 @@ Rules:
   flattens any merge commit, so a merged PR is never dropped.
 - **Conflicts are remembered.** The rebase runs with `rerere`, so a conflict resolved once
   resolves itself next time.
+- **A clean rebase can still break a feature.** Environment gradients spread `style` onto the
+  chat column. Upstream later gave that element its own `style`, which replaced the spread with no
+  conflict and no type error, and the gradient went blank. Merge props an upstream element may also
+  set, and give each feature a test that renders it in place, not only its helpers.
 - `terminal-mode-backup-<date>` branches hold the stack before a hand restack.
 
 ## Devbox
