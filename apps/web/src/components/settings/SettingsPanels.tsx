@@ -134,6 +134,7 @@ import { BackgroundActivitySettingsRow } from "./BackgroundActivitySettings";
 import { AdvancedSettings } from "./AdvancedSettings";
 import { PullRequestLinksOpenInAppSetting } from "./IntegrationsSettings";
 import { StorageCleanupSections } from "./StorageSettings";
+import { TerminalEditorSettings } from "./TerminalEditorSettings";
 import { UpdateTrackSwitchDialog } from "./UpdateTrackSwitchDialog";
 import { environmentIdsKey } from "~/state/environmentAtomList";
 import { environmentSessionStatesAtom } from "~/state/session";
@@ -554,6 +555,9 @@ export function useSettingsRestore(onRestored?: () => void) {
     ...(settings.inAppNotificationsEnabled !== DEFAULT_UNIFIED_SETTINGS.inAppNotificationsEnabled
       ? [gt`In-app notifications`]
       : []),
+    ...(settings.terminalEditorMultiplexer !== DEFAULT_UNIFIED_SETTINGS.terminalEditorMultiplexer
+      ? [gt`Run terminal editors inside`]
+      : []),
     ...(settings.sidebarProjectGroupingMode !== DEFAULT_UNIFIED_SETTINGS.sidebarProjectGroupingMode
       ? [gt`Project Grouping`]
       : []),
@@ -744,6 +748,7 @@ export function useSettingsRestore(onRestored?: () => void) {
       timestampFormat: DEFAULT_UNIFIED_SETTINGS.timestampFormat,
       notificationMode: DEFAULT_UNIFIED_SETTINGS.notificationMode,
       inAppNotificationsEnabled: DEFAULT_UNIFIED_SETTINGS.inAppNotificationsEnabled,
+      terminalEditorMultiplexer: DEFAULT_UNIFIED_SETTINGS.terminalEditorMultiplexer,
       wordWrap: DEFAULT_UNIFIED_SETTINGS.wordWrap,
       persistComposerContextStrip: DEFAULT_UNIFIED_SETTINGS.persistComposerContextStrip,
       environmentGradients: DEFAULT_UNIFIED_SETTINGS.environmentGradients,
@@ -1287,6 +1292,8 @@ export function GeneralSettingsPanel() {
           }
         />
       </SettingsSection>
+
+      <TerminalEditorSettings />
     </SettingsPageContainer>
   );
 }

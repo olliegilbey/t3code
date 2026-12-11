@@ -1,7 +1,7 @@
 import {
-  buildRemoteOpenUrl,
   type EditorId,
   type EnvironmentId,
+  isTerminalEditor,
   type ResolvedKeybindingsConfig,
 } from "@t3tools/contracts";
 import { msg } from "gt-react";
@@ -13,7 +13,12 @@ import { isOpenFavoriteEditorShortcut } from "../../keybindings";
 import { m } from "../../i18n/messages";
 import { announce } from "../../lib/announce";
 import { useOwnerWindow } from "../../lib/ownerWindow";
-import { openRemoteEditorUrl, useRemoteCapableEditors, useRemoteOpenState } from "../../remoteOpen";
+import {
+  openRemoteEditor,
+  useRemoteCapableEditors,
+  useRemoteOpenState,
+  useTerminalEditorMultiplexer,
+} from "../../remoteOpen";
 import { registerCommands } from "../../shortcuts/dispatcher";
 import { shellEnvironment } from "../../state/shell";
 import { useAtomCommand } from "../../state/use-atom-command";
@@ -59,6 +64,7 @@ export function useOpenFavoriteEditorShortcut({
   const openInEditorMutation = useAtomCommand(shellEnvironment.openInEditor, "open in editor");
   const remote = useRemoteOpenState(environmentId);
   const remoteCapableEditors = useRemoteCapableEditors();
+  const multiplexer = useTerminalEditorMultiplexer();
   // Matches the picker: remote editors run on the viewing machine.
   const [preferredEditor] = usePreferredEditor(
     remote.mode === "local-exec" ? availableEditors : remoteCapableEditors,
@@ -81,13 +87,12 @@ export function useOpenFavoriteEditorShortcut({
       event.preventDefault();
       const label = editorLabelForPlatform(preferredEditor, navigator.platform);
       if (remote.mode === "remote-links") {
-        const url = buildRemoteOpenUrl({
+        void openRemoteEditor({
           editor: preferredEditor,
-          ...remote.host,
+          host: remote.host,
           absolutePath: openInCwd,
-        });
-        if (url === undefined) return;
-        void openRemoteEditorUrl(url).then((opened) => {
+          ...(multiplexer === undefined ? {} : { multiplexer }),
+        }).then((opened) => {
           if (opened) announce(m(msg`Opened in ${{ editor: label }}`));
         });
         return;
@@ -98,6 +103,7 @@ export function useOpenFavoriteEditorShortcut({
           cwd: openInCwd,
           editor: preferredEditor,
           position: {},
+          ...(multiplexer && isTerminalEditor(preferredEditor) ? { multiplexer } : {}),
         },
       }).then((result) => {
         if (result._tag === "Success") announce(m(msg`Opened in ${{ editor: label }}`));
@@ -110,6 +116,7 @@ export function useOpenFavoriteEditorShortcut({
     enabled,
     environmentId,
     keybindings,
+    multiplexer,
     openInCwd,
     openInEditorMutation,
     preferredEditor,

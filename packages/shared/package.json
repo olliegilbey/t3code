@@ -132,6 +132,10 @@
       "types": "./src/editor.ts",
       "import": "./src/editor.ts"
     },
+    "./terminalEditor": {
+      "types": "./src/terminalEditor.ts",
+      "import": "./src/terminalEditor.ts"
+    },
     "./shell": {
       "types": "./src/shell.ts",
       "import": "./src/shell.ts"

@@ -2,16 +2,24 @@ import {
   AuthOrchestrationOperateScope,
   EnvironmentAuthorizationError,
   EnvironmentId,
+  type EditorId,
+  type TerminalMultiplexer,
 } from "@t3tools/contracts";
 import * as Cause from "effect/Cause";
 import { AsyncResult } from "effect/reactivity";
 import { assert, beforeEach, expect, it, vi } from "vite-plus/test";
+
+import type { RemoteOpenState } from "./remoteOpen";
 
 const state = vi.hoisted(() => ({
   allowed: new Set<string>(),
   run: vi.fn(),
   getPreference: vi.fn(),
   setPreference: vi.fn(),
+  remote: { mode: "local-exec" } as RemoteOpenState,
+  viewerEditors: [] as readonly EditorId[],
+  multiplexer: undefined as TerminalMultiplexer | undefined,
+  openRemote: vi.fn(),
 }));
 
 vi.mock("react", () => ({ useCallback: (callback: unknown) => callback }));
@@ -26,17 +34,28 @@ vi.mock("./hooks/useLocalStorage", () => ({
   setLocalStorageItem: state.setPreference,
   useLocalStorage: vi.fn(),
 }));
+vi.mock("./remoteOpen", () => ({
+  useRemoteOpenState: () => state.remote,
+  useRemoteCapableEditors: () => state.viewerEditors,
+  useTerminalEditorMultiplexer: () => state.multiplexer,
+  openRemoteEditor: state.openRemote,
+}));
 
-import { useOpenInPreferredEditor } from "./editorPreferences";
+import { PreferredEditorUnavailableError, useOpenInPreferredEditor } from "./editorPreferences";
 
 const primary = EnvironmentId.make("primary");
 const secondary = EnvironmentId.make("secondary");
+const devbox = { kind: "ssh-alias", host: "devbox", username: "ollie" } as const;
 
 beforeEach(() => {
   state.allowed.clear();
   state.run.mockReset().mockResolvedValue(AsyncResult.success(undefined));
   state.getPreference.mockReset().mockReturnValue(null);
   state.setPreference.mockReset();
+  state.remote = { mode: "local-exec" };
+  state.viewerEditors = [];
+  state.multiplexer = undefined;
+  state.openRemote.mockReset().mockResolvedValue(true);
 });
 
 it("does not use another environment's grant or change preferences when denied", async () => {
@@ -88,3 +107,72 @@ it("opens a saved Devin preference", async () => {
     input: { cwd: "/work", editor: "devin" },
   });
 });
+
+it.each([
+  ["neovim", { multiplexer: "zellij" }],
+  ["vscode", {}],
+] as const)("sends the multiplexer only for terminal editors (%s)", async (editor, extra) => {
+  state.allowed.add(secondary);
+  state.multiplexer = "zellij";
+  state.getPreference.mockReturnValue(editor);
+  const open = useOpenInPreferredEditor(secondary, ["vscode", "neovim"]);
+  await open("/work");
+  expect(state.run).toHaveBeenCalledExactlyOnceWith({
+    environmentId: secondary,
+    input: { cwd: "/work", editor, ...extra },
+  });
+});
+
+it("opens a remote environment's file on this device without its position", async () => {
+  state.remote = { mode: "remote-links", host: devbox };
+  state.viewerEditors = ["vscode", "neovim"];
+  state.multiplexer = "zellij";
+  state.getPreference.mockReturnValue("neovim");
+  const open = useOpenInPreferredEditor(secondary, ["vscode"]);
+  expect(await open("/work/src/app.ts:12:3")).toMatchObject({ _tag: "Success", value: "neovim" });
+  expect(state.openRemote).toHaveBeenCalledExactlyOnceWith({
+    editor: "neovim",
+    host: devbox,
+    absolutePath: "/work/src/app.ts",
+    isFile: true,
+    multiplexer: "zellij",
+  });
+  expect(state.run).not.toHaveBeenCalled();
+});
+
+it.each([
+  [{ isDirectory: true }, false],
+  [undefined, true],
+])("opens a remote folder as a folder (%o)", async (options, isFile) => {
+  state.remote = { mode: "remote-links", host: devbox };
+  state.viewerEditors = ["vscode"];
+  const open = useOpenInPreferredEditor(secondary, []);
+  expect(await open("/work", options)).toMatchObject({ _tag: "Success", value: "vscode" });
+  expect(state.openRemote).toHaveBeenCalledExactlyOnceWith({
+    editor: "vscode",
+    host: devbox,
+    absolutePath: "/work",
+    isFile,
+  });
+});
+
+it.each<[string, RemoteOpenState, readonly EditorId[], number]>([
+  ["has no route", { mode: "remote-unavailable" }, [], 0],
+  ["refuses the open", { mode: "remote-links", host: devbox }, ["neovim"], 1],
+])(
+  "fails without asking the server when a remote environment %s",
+  async (_case, remote, availableEditorIds, remoteOpens) => {
+    state.allowed.add(secondary);
+    state.remote = remote;
+    state.viewerEditors = ["neovim"];
+    state.openRemote.mockResolvedValue(false);
+    const open = useOpenInPreferredEditor(secondary, ["vscode"]);
+    const result = await open("/work/readme.md");
+    assert(result._tag === "Failure");
+    const error = Cause.squash(result.cause);
+    expect(error).toBeInstanceOf(PreferredEditorUnavailableError);
+    expect(error).toMatchObject({ availableEditorIds });
+    expect(state.openRemote).toHaveBeenCalledTimes(remoteOpens);
+    expect(state.run).not.toHaveBeenCalled();
+  },
+);

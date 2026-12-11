@@ -23370,5 +23370,11 @@
   "aea976d2a7f10afd": [["environment"], ": Verlauf oben"],
   "86b08d1a78ad44a0": [["environment"], ": Verlauf unten"],
   "325fda463bf29047": ["Verlauf von ", ["environment"], " auf Standard zurücksetzen"],
-  "3325de93e2654ac3": "hintergrund tönung farbe rechner remote server devbox lokal ssh erkennen"
+  "3325de93e2654ac3": "hintergrund tönung farbe rechner remote server devbox lokal ssh erkennen",
+  "6704607b3aeb4312": "Terminal-Editoren ausführen in",
+  "26d330eeb3700e4d": "Editoren",
+  "d705ef7f209f5fe9": "Multiplexer für Terminal-Editoren auf Standard zurücksetzen",
+  "ee2092fb294c6589": "Keiner",
+  "166d07a7228f738f": "Neovim öffnet für jeden Ordner eine benannte zellij- oder tmux-Sitzung, sodass erneutes Öffnen sich wieder mit ihr verbindet.",
+  "e25f88078a80634d": "neovim nvim zellij tmux multiplexer sitzung terminal editor wieder verbinden"
 }

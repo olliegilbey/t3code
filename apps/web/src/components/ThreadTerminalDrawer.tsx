@@ -631,7 +631,11 @@ function TerminalSessionViewport({
     serverConfig?.availableEditors ?? [],
     worktreePath ?? cwd,
   );
-  const openTerminalPath = useEffectEvent((target: string) => openInPreferredEditor(target));
+  const openTerminalPath = useEffectEvent((target: string) => {
+    const query = getFileMetadataQueryAtom(environmentId, target, cwd, metadataThreadRef);
+    const metadata = query ? AsyncResult.getOrElse(appAtomRegistry.get(query), () => null) : null;
+    return openInPreferredEditor(target, { isDirectory: metadata?.kind === "directory" });
+  });
   const openPreview = useAtomCommand(previewEnvironment.open, {
     reportFailure: false,
   });

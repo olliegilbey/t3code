@@ -426,6 +426,14 @@ export const Zed: Icon = (props) => {
   );
 };
 
+export const NeovimIcon: Icon = (props) => (
+  <svg {...props} viewBox="0 0 601 736">
+    <path fill="#3C92D2" d="M1 159.4 27.2 133 156 325v406L1 576.2z" />
+    <path fill="#57A143" d="M443 3 599.9 160.9 601 576 574.3 605 443 407.3z" />
+    <path fill="#57A143" d="M156 4 559 619.2 446.2 732 43 118.2z" />
+  </svg>
+);
+
 export const OpenAI: Icon = ({ className, ...props }) => (
   <svg
     {...props}
