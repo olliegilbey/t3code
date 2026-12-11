@@ -1,6 +1,6 @@
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { buildRemoteOpenUrl, type EditorId } from "@t3tools/contracts/editor";
+import { type EditorId, isTerminalEditor } from "@t3tools/contracts/editor";
 import type { ContextMenuItem, ContextMenuSource } from "@t3tools/contracts/ipc";
 
 import { contextMenuSourceOf } from "./contextMenuSource";
@@ -14,9 +14,10 @@ import { editorDisplayName } from "./editorLabels";
 import { useEditorMenuIcons } from "./editorMenuIcons";
 import { readLocalApi } from "./localApi";
 import {
-  openRemoteEditorUrl,
+  openRemoteEditor,
   useRemoteCapableEditors,
   useRemoteOpenResolution,
+  useTerminalEditorMultiplexer,
 } from "./remoteOpen";
 import { serverEnvironment } from "./state/server";
 import { useEnvironmentScope } from "./state/session";
@@ -112,6 +113,7 @@ export function useFileContextMenu(environmentId: EnvironmentId | null) {
 
   const remoteOpen = useRemoteOpenResolution(environmentId);
   const remoteCapableEditors = useRemoteCapableEditors();
+  const multiplexer = useTerminalEditorMultiplexer();
   const mode = environmentId !== null && remoteOpen.isResolved ? remoteOpen.state.mode : null;
   // Shell actions run on the server host, which is the viewer's machine only in local-exec.
   const canOperateHost = useEnvironmentScope(environmentId, AuthOrchestrationOperateScope);
@@ -162,14 +164,17 @@ export function useFileContextMenu(environmentId: EnvironmentId | null) {
     if (reveal && capabilities.revealLabel === undefined) return;
     if (action !== "open" && !reveal && !capabilities.editorIds.includes(editor)) return;
 
+    const projectRoot = target.workspaceRoot;
     if (remoteHost !== null) {
-      const url = buildRemoteOpenUrl({
+      const opened = await openRemoteEditor({
         editor,
-        ...remoteHost,
+        host: remoteHost,
         absolutePath,
         isFile: target.isDirectory !== true,
+        ...(projectRoot ? { projectRoot } : {}),
+        ...(multiplexer === undefined ? {} : { multiplexer }),
       });
-      if (url !== undefined && (await openRemoteEditorUrl(url))) return;
+      if (opened) return;
       toastManager.add({
         type: "error",
         title: editorFailureTitle(editor),
@@ -180,7 +185,14 @@ export function useFileContextMenu(environmentId: EnvironmentId | null) {
 
     const result = await openInEditor({
       environmentId,
-      input: { cwd: absolutePath, editor, position: {}, ...(reveal ? { reveal: true } : {}) },
+      input: {
+        cwd: absolutePath,
+        editor,
+        position: {},
+        ...(reveal ? { reveal: true } : {}),
+        ...(projectRoot ? { projectRoot } : {}),
+        ...(multiplexer && isTerminalEditor(editor) ? { multiplexer } : {}),
+      },
     });
     if (result._tag !== "Failure") return;
     toastManager.add({

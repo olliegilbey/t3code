@@ -2160,10 +2160,15 @@ function FilePreviewPanelContent({
                 keybindings,
                 "editor.openFavorite",
               )}
+              openTerminalEditorShortcutLabel={shortcutLabelForCommand(
+                keybindings,
+                "editor.openTerminalEditor",
+              )}
               availableEditors={availableEditors}
               enableShortcut={openInShortcutEnabled}
               openInCwd={absolutePath}
               openInCwdIsFile={file.isFile}
+              projectRoot={cwd}
               compact
               fileManagerAction={fileManagerAction}
             />
