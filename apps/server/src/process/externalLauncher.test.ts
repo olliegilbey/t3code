@@ -1152,23 +1152,21 @@ it.effect.skipIf(windowsHost)(
           Effect.provideService(HostProcess.Environment, env),
         );
       };
-      const window = (PATH: string, ...command: string[]) => [
-        [
-          ghostty,
-          [`--working-directory=${project}`, "-e", "/usr/bin/env", `PATH=${PATH}`, ...command],
-        ],
+      const window = (env: ReadonlyArray<string>, ...command: string[]) => [
+        [ghostty, [`--working-directory=${project}`, "-e", "/usr/bin/env", ...env, ...command]],
       ];
       const withZellij = `${bin}:${muxBin}`;
 
-      assert.deepEqual(yield* launch(bin, { cwd: project }), window(bin, nvim, "."));
+      assert.deepEqual(yield* launch(bin, { cwd: project }), window([`PATH=${bin}`], nvim, "."));
       assert.deepEqual(
         yield* launch(bin, { cwd: file, position: { line: 12, column: 3 }, projectRoot: project }),
-        window(bin, nvim, "+call cursor(12,3)", file),
+        window([`PATH=${bin}`], nvim, "+call cursor(12,3)", file),
       );
+      // A server started inside tmux or zellij must not make the new session look nested.
       assert.deepEqual(
         yield* launch(withZellij, { cwd: project, multiplexer: "zellij" }),
         window(
-          withZellij,
+          ["-u", "TMUX", "-u", "ZELLIJ", "-u", "ZELLIJ_SESSION_NAME", `PATH=${withZellij}`],
           zellij,
           "attach",
           "--create",
@@ -1180,8 +1178,12 @@ it.effect.skipIf(windowsHost)(
         ),
       );
       assert.deepEqual(
+        yield* launch(withZellij, { cwd: file, multiplexer: "zellij", projectRoot: project }),
+        window([`PATH=${withZellij}`], nvim, file),
+      );
+      assert.deepEqual(
         yield* launch(bin, { cwd: project, multiplexer: "zellij" }),
-        window(bin, nvim, "."),
+        window([`PATH=${bin}`], nvim, "."),
       );
       // A session that outlives an AppImage server must not keep its temporary mount on PATH.
       assert.deepEqual(
@@ -1190,7 +1192,7 @@ it.effect.skipIf(windowsHost)(
           { cwd: project },
           { APPDIR: "/tmp/.mount_x" },
         ),
-        window(bin, nvim, "."),
+        window([`PATH=${bin}`], nvim, "."),
       );
     }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
 );

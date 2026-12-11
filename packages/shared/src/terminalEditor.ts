@@ -6,6 +6,7 @@ import * as Path from "effect/Path";
 import * as Stream from "effect/Stream";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
+import { stripAppImageRuntimeEnv } from "./appImageRuntimeEnv.ts";
 import * as HostProcess from "./HostProcess.ts";
 import { resolveCommandPath } from "./shell.ts";
 
@@ -111,22 +112,28 @@ export function multiplexerCommand(input: {
       ];
 }
 
+// A multiplexer refuses to start a session inside one it detects through these.
+export const NESTED_MULTIPLEXER_ENV = ["TMUX", "ZELLIJ", "ZELLIJ_SESSION_NAME"] as const;
+
 export function withEnv(
   env: Readonly<Record<string, string | undefined>>,
   command: readonly [string, ...string[]],
+  unset: ReadonlyArray<string> = [],
 ): readonly [string, ...string[]] {
-  const assignments = Object.entries(env).flatMap(([key, value]) =>
-    value ? [`${key}=${value}`] : [],
-  );
-  return assignments.length === 0 ? command : ["/usr/bin/env", ...assignments, ...command];
+  const args = [
+    ...unset.flatMap((key) => ["-u", key]),
+    ...Object.entries(env).flatMap(([key, value]) => (value ? [`${key}=${value}`] : [])),
+  ];
+  return args.length === 0 ? command : ["/usr/bin/env", ...args, ...command];
 }
 
 export function isSafeSshDestinationPart(value: string): boolean {
   return /^[A-Za-z0-9._:-]+$/.test(value) && !value.startsWith("-");
 }
 
+// The remote script prints the path when it fails, so terminal control sequences must not reach it.
 export function isRemoteEditorPath(value: string): boolean {
-  return (value.startsWith("/") || value.startsWith("~/")) && !/[\0\r\n\\]/.test(value);
+  return (value.startsWith("/") || value.startsWith("~/")) && !/[\p{Cc}\\]/u.test(value);
 }
 
 // Passes through the remote login shell's quoting (bash, zsh or fish), so it must contain no
@@ -136,6 +143,7 @@ case $p in "~/"*) p=$HOME/\${p#"~/"};; esac
 infocmp "$TERM" >/dev/null 2>&1 || TERM=xterm-256color
 export TERM
 fail() { echo "T3 Code: $1"; printf "Press Enter to close. "; read _; exit 1; }
+run_mux() { command -v "$1" >/dev/null 2>&1 || return 0; "$@" || fail "$1 could not start. See the message above."; exit; }
 command -v nvim >/dev/null 2>&1 || fail "nvim was not found on this host."
 if [ ! -d "$p" ]; then
   d=$(dirname "$p")
@@ -144,12 +152,12 @@ if [ ! -d "$p" ]; then
 fi
 cd "$p" 2>/dev/null || fail "Folder not found: $p"
 case $mux in
-  zellij) command -v zellij >/dev/null 2>&1 && exec zellij attach --create "$session" --close-on-exit -- nvim . ;;
-  tmux) command -v tmux >/dev/null 2>&1 && exec tmux new-session -A -s "$session" nvim . ;;
+  zellij) run_mux zellij attach --create "$session" --close-on-exit -- nvim . ;;
+  tmux) run_mux tmux new-session -A -s "$session" nvim . ;;
 esac
 exec nvim .`;
 
-const SSH_WRAPPER = `"$@"; s=$?; if [ "$s" -eq 255 ]; then echo; echo "T3 Code: SSH could not connect. See the message above."; printf "Press Enter to close. "; read _; fi; exit "$s"`;
+const SSH_WRAPPER = `"$@"; s=$?; if [ "$s" -eq 255 ]; then echo; echo "T3 Code: SSH failed or disconnected. See the message above."; printf "Press Enter to close. "; read _; fi; exit "$s"`;
 
 const shellQuote = (value: string) => `'${value.replaceAll("'", `'\\''`)}'`;
 
@@ -192,11 +200,18 @@ export function remoteEditorSshCommand(input: {
   ];
 }
 
+// On a cold, busy start `ghostty +version` can take seconds, so a passed check is kept for the
+// process's life. A failed one is not: it may have been a timeout.
+const supportedGhosttyBinaries = new Set<string>();
+
 const isSupportedGhostty = Effect.fn("terminalEditor.isSupportedGhostty")(
   function* (binary: string) {
+    if (supportedGhosttyBinaries.has(binary)) return true;
     const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
     const handle = yield* spawner.spawn(
       ChildProcess.make(binary, ["+version"], {
+        env: stripAppImageRuntimeEnv(yield* HostProcess.Environment),
+        extendEnv: false,
         stdin: "ignore",
         stderr: "ignore",
         forceKillAfter: "1 second",
@@ -206,11 +221,13 @@ const isSupportedGhostty = Effect.fn("terminalEditor.isSupportedGhostty")(
       [handle.stdout.pipe(Stream.decodeText(), Stream.mkString), handle.exitCode],
       { concurrency: "unbounded" },
     );
-    return exitCode === 0 && isSupportedGhosttyVersion(stdout);
+    const supported = exitCode === 0 && isSupportedGhosttyVersion(stdout);
+    if (supported) supportedGhosttyBinaries.add(binary);
+    return supported;
   },
   Effect.scoped,
   (probe) =>
-    Effect.timeoutOrElse(probe, { duration: "2 seconds", orElse: () => Effect.succeed(false) }),
+    Effect.timeoutOrElse(probe, { duration: "10 seconds", orElse: () => Effect.succeed(false) }),
   Effect.catchCause(() => Effect.succeed(false)),
 );
 

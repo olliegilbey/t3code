@@ -2,6 +2,7 @@ import * as NodeServices from "@effect/platform-node/NodeServices";
 import { describe, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
+import * as Option from "effect/Option";
 import * as Path from "effect/Path";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 
@@ -15,6 +16,7 @@ import {
   multiplexerCommand,
   remoteEditorScript,
   remoteEditorSshCommand,
+  resolveTerminal,
   terminalSessionName,
   vimCursorArgs,
   withEnv,
@@ -106,7 +108,53 @@ describe("terminal window launch", () => {
       "nvim",
     ]);
     expect(withEnv({ PATH: undefined }, ["nvim"])).toEqual(["nvim"]);
+    expect(withEnv({ PATH: "/bin" }, ["zellij"], ["TMUX", "ZELLIJ"])).toEqual([
+      "/usr/bin/env",
+      "-u",
+      "TMUX",
+      "-u",
+      "ZELLIJ",
+      "PATH=/bin",
+      "zellij",
+    ]);
   });
+
+  it.live.skipIf(HostProcess.Platform.defaultValue() === "win32")(
+    "rechecks the Ghostty version until it passes, then trusts it, off the AppImage mount",
+    () =>
+      Effect.gen(function* () {
+        const fs = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const tmp = yield* fs.makeTempDirectoryScoped({ prefix: "t3-terminal-editor-" });
+        const ghostty = path.join(tmp, "ghostty");
+        const runs = path.join(tmp, "runs");
+        const mount = path.join(tmp, ".mount_x");
+        const install = (version: string) =>
+          fs.writeFileString(
+            ghostty,
+            `#!/bin/sh\necho "$LD_LIBRARY_PATH" >> "${runs}"\necho "Ghostty ${version}"\n`,
+            { mode: 0o755 },
+          );
+        const resolves = resolveTerminal({ PATH: tmp }).pipe(
+          Effect.map(Option.isSome),
+          Effect.provideService(HostProcess.Platform, "linux"),
+          Effect.provideService(HostProcess.Environment, {
+            APPDIR: mount,
+            LD_LIBRARY_PATH: `${mount}/usr/lib:/keep/lib`,
+          }),
+        );
+
+        yield* install("1.1.0");
+        const old = [yield* resolves, yield* resolves];
+        yield* install("1.4.0");
+        const current = [yield* resolves, yield* resolves];
+        expect({ old, current, runs: yield* fs.readFileString(runs) }).toEqual({
+          old: [false, false],
+          current: [true, true],
+          runs: "/keep/lib\n/keep/lib\n/keep/lib\n",
+        });
+      }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
+  );
 });
 
 describe("remote terminal editor", () => {
@@ -127,6 +175,8 @@ describe("remote terminal editor", () => {
     ["/a\nb", false],
     ["/a\\b", false],
     ["C:\\x", false],
+    ["/a\x1b]0;x\x07", false],
+    ["/a\u009b31m", false],
   ] as const)("judges the remote path %j", (value, accepted) =>
     expect(isRemoteEditorPath(value)).toBe(accepted),
   );
@@ -139,6 +189,7 @@ describe("remote terminal editor", () => {
       script: "S",
     });
     expect(cmd.slice(0, 2)).toEqual(["/bin/sh", "-c"]);
+    expect(cmd[2]).toContain("T3 Code: SSH failed or disconnected. See the message above.");
     expect(cmd.slice(3)).toEqual([
       "sh",
       "ssh",
@@ -194,6 +245,52 @@ describe("remote terminal editor", () => {
           expect(stdout.split("\n")).toEqual(
             expect.arrayContaining([`ARGS:${args}`, `PWD:${pwd}`]),
           );
+        }
+      }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
+  );
+
+  it.live.skipIf(HostProcess.Platform.defaultValue() === "win32")(
+    "runs a folder in the chosen multiplexer and keeps a failed start on screen",
+    () =>
+      Effect.gen(function* () {
+        const fs = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+        const tmp = yield* fs.makeTempDirectoryScoped({ prefix: "t3-terminal-editor-" });
+        const [bin, dir] = [path.join(tmp, "bin"), path.join(tmp, "repo")];
+        yield* fs.makeDirectory(bin);
+        yield* fs.makeDirectory(dir);
+        yield* fs.writeFileString(path.join(bin, "nvim"), "#!/bin/sh\necho NVIM\n", {
+          mode: 0o755,
+        });
+        const session = terminalSessionName(dir);
+
+        for (const [multiplexer, exitCode, expected] of [
+          ["zellij", 0, `MUX:attach --create ${session} --close-on-exit -- nvim .`],
+          ["tmux", 0, `MUX:new-session -A -s ${session} nvim .`],
+          ["zellij", 1, "T3 Code: zellij could not start. See the message above."],
+          ["tmux", 1, "T3 Code: tmux could not start. See the message above."],
+        ] as const) {
+          yield* fs.writeFileString(
+            path.join(bin, multiplexer),
+            `#!/bin/sh\necho "MUX:$*"\necho "PWD:$(pwd)"\nexit ${exitCode}\n`,
+            { mode: 0o755 },
+          );
+          const stdout = yield* spawner.string(
+            ChildProcess.make(
+              "/bin/sh",
+              ["-c", remoteEditorScript({ absolutePath: dir, multiplexer })],
+              {
+                env: { SHELL: "/bin/sh", PATH: `${bin}:/usr/bin:/bin`, HOME: tmp, TERM: "dumb" },
+                stdin: "ignore",
+                stderr: "ignore",
+              },
+            ),
+          );
+          const row = `${multiplexer} exiting ${exitCode}`;
+          expect(stdout.split("\n"), row).toEqual(expect.arrayContaining([expected, `PWD:${dir}`]));
+          expect(stdout.includes("T3 Code:"), row).toBe(exitCode !== 0);
+          expect(stdout, row).not.toContain("NVIM");
         }
       }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
   );

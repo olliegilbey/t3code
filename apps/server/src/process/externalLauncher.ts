@@ -20,6 +20,7 @@ import * as HostProcess from "@t3tools/shared/HostProcess";
 import { isCommandAvailable, resolveCommandPath, resolveSpawnCommand } from "@t3tools/shared/shell";
 import {
   multiplexerCommand,
+  NESTED_MULTIPLEXER_ENV,
   resolveTerminal,
   terminalSessionName,
   vimCursorArgs,
@@ -626,7 +627,11 @@ const resolveTerminalEditorLaunch = Effect.fn("externalLauncher.resolveTerminalE
       target,
       ...terminal.value.window({
         workingDirectory,
-        command: withEnv({ PATH: stripAppImageRuntimeEnv(env).PATH }, windowCommand),
+        command: withEnv(
+          { PATH: stripAppImageRuntimeEnv(env).PATH },
+          windowCommand,
+          windowCommand === editorCommand ? [] : NESTED_MULTIPLEXER_ENV,
+        ),
       }),
     };
   },
