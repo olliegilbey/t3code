@@ -18,6 +18,7 @@ import { stripAppImageRuntimeEnv } from "@t3tools/shared/appImageRuntimeEnv";
 import { resolveEditorCommand } from "@t3tools/shared/editor";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { isCommandAvailable, resolveSpawnCommand } from "@t3tools/shared/shell";
+import { vimCursorArgs } from "@t3tools/shared/terminalEditor";
 import * as Config from "effect/Config";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -193,6 +194,12 @@ function resolveCommandEditorArgs(
           }),
           path,
         ],
+      });
+    case "vim-cursor":
+      return Option.match(parsedTarget, {
+        onNone: () => [target],
+        onSome: ({ path, line, column }) =>
+          vimCursorArgs({ path, line, column: Option.getOrUndefined(column) }),
       });
   }
 }

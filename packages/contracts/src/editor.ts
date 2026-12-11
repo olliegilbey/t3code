@@ -1,7 +1,12 @@
 import * as Schema from "effect/Schema";
 import { PositiveInt, TrimmedNonEmptyString } from "./baseSchemas.ts";
 
-export const EditorLaunchStyle = Schema.Literals(["direct-path", "goto", "line-column"]);
+export const EditorLaunchStyle = Schema.Literals([
+  "direct-path",
+  "goto",
+  "line-column",
+  "vim-cursor",
+]);
 export type EditorLaunchStyle = typeof EditorLaunchStyle.Type;
 
 type EditorDefinition = {
@@ -12,6 +17,7 @@ type EditorDefinition = {
   readonly launchStyle: EditorLaunchStyle;
   readonly remoteScheme?: string;
   readonly jetbrainsProductCode?: string;
+  readonly terminal?: true;
 };
 
 export const EDITORS = [
@@ -145,6 +151,7 @@ export const EDITORS = [
     launchStyle: "line-column",
     jetbrainsProductCode: "WS",
   },
+  { id: "neovim", label: "Neovim", commands: ["nvim"], launchStyle: "vim-cursor", terminal: true },
   { id: "file-manager", label: "File Manager", commands: null, launchStyle: "direct-path" },
   { id: "devin", label: "Devin", commands: ["devin-desktop"], launchStyle: "goto" },
 ] as const satisfies ReadonlyArray<EditorDefinition>;
@@ -154,6 +161,15 @@ export type EditorId = typeof EditorId.Type;
 
 export const FileManagerRevealKind = Schema.Literals(["finder", "file-explorer", "files"]);
 export type FileManagerRevealKind = typeof FileManagerRevealKind.Type;
+
+export const TerminalMultiplexer = Schema.Literals(["zellij", "tmux"]);
+export type TerminalMultiplexer = typeof TerminalMultiplexer.Type;
+
+export const TERMINAL_EDITOR_IDS: ReadonlyArray<EditorId> = EDITORS.flatMap((editor) =>
+  "terminal" in editor ? [editor.id] : [],
+);
+
+export const isTerminalEditor = (id: EditorId): boolean => TERMINAL_EDITOR_IDS.includes(id);
 
 export const LaunchEditorInput = Schema.Struct({
   /** Untrimmed: file names may start or end with spaces. */
@@ -170,6 +186,7 @@ export const LaunchEditorInput = Schema.Struct({
   projectRoot: Schema.optional(TrimmedNonEmptyString),
   /** Only for file-manager; requires the server's shellRevealInFileManager capability. */
   reveal: Schema.optional(Schema.Boolean),
+  multiplexer: Schema.optional(TerminalMultiplexer),
 });
 export type LaunchEditorInput = typeof LaunchEditorInput.Type;
 
@@ -177,8 +194,17 @@ const remoteSchemeOf = (editor: EditorDefinition): string | undefined =>
   editor.remoteScheme ?? (editor.jetbrainsProductCode === undefined ? undefined : "jetbrains");
 
 export const REMOTE_CAPABLE_EDITOR_IDS: ReadonlyArray<EditorId> = EDITORS.flatMap((editor) =>
-  remoteSchemeOf(editor) !== undefined ? [editor.id] : [],
+  remoteSchemeOf(editor) !== undefined || "terminal" in editor ? [editor.id] : [],
 );
+
+export const RemoteTerminalEditorInput = Schema.Struct({
+  editor: EditorId,
+  host: TrimmedNonEmptyString,
+  username: Schema.optionalKey(TrimmedNonEmptyString),
+  absolutePath: Schema.NonEmptyString,
+  multiplexer: Schema.optionalKey(TerminalMultiplexer),
+});
+export type RemoteTerminalEditorInput = typeof RemoteTerminalEditorInput.Type;
 
 export const remoteSchemeForEditor = (id: EditorId): string | undefined => {
   const editor = EDITORS.find((candidate) => candidate.id === id);

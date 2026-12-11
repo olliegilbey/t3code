@@ -385,6 +385,9 @@ export type ToolCallVisibility = typeof ToolCallVisibility.Type;
 export const ScreenReaderAnnouncements = Schema.Literals(["status", "messages", "everything"]);
 export type ScreenReaderAnnouncements = typeof ScreenReaderAnnouncements.Type;
 
+export const TerminalEditorMultiplexerSetting = Schema.Literals(["none", "zellij", "tmux"]);
+export type TerminalEditorMultiplexerSetting = typeof TerminalEditorMultiplexerSetting.Type;
+
 export const ModelFavorite = Schema.Struct({
   provider: ProviderInstanceId,
   model: TrimmedNonEmptyString,
@@ -543,6 +546,9 @@ export const ClientSettingsSchema = Schema.Struct({
   ),
   /** Tints each conversation by its environment's gradient. */
   environmentGradients: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
+  terminalEditorMultiplexer: TerminalEditorMultiplexerSetting.pipe(
+    Schema.withDecodingDefault(Effect.succeed("none" as const)),
+  ),
 
   favorites: ModelFavorites.pipe(Schema.withDecodingDefault(Effect.succeed([]))),
   providerModelPreferences: ProviderModelPreferences.pipe(
@@ -2518,6 +2524,7 @@ export const ClientSettingsPatch = Schema.Struct({
   fontSmoothing: Schema.optionalKey(Schema.Boolean),
   persistComposerContextStrip: Schema.optionalKey(Schema.Boolean),
   environmentGradients: Schema.optionalKey(Schema.Boolean),
+  terminalEditorMultiplexer: Schema.optionalKey(TerminalEditorMultiplexerSetting),
   favorites: Schema.optionalKey(ModelFavorites),
   providerModelPreferences: Schema.optionalKey(ProviderModelPreferences),
   pullRequestMergeMethodOverrides: Schema.optionalKey(
