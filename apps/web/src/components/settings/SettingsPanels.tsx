@@ -139,6 +139,7 @@ import { BackgroundActivitySettingsRow } from "./BackgroundActivitySettings";
 import { AdvancedSettings } from "./AdvancedSettings";
 import { PullRequestLinksOpenInAppSetting } from "./IntegrationsSettings";
 import { StorageCleanupSections } from "./StorageSettings";
+import { TerminalEditorSettings } from "./TerminalEditorSettings";
 import { UpdateTrackSwitchDialog } from "./UpdateTrackSwitchDialog";
 import { environmentIdsKey } from "~/state/environmentAtomList";
 import { environmentSessionStatesAtom } from "~/state/session";
@@ -538,6 +539,9 @@ export function useSettingsRestore(onRestored?: () => void) {
     ...(settings.inAppNotificationsEnabled !== DEFAULT_UNIFIED_SETTINGS.inAppNotificationsEnabled
       ? [gt`In-app notifications`]
       : []),
+    ...(settings.terminalEditorMultiplexer !== DEFAULT_UNIFIED_SETTINGS.terminalEditorMultiplexer
+      ? [gt`Run terminal editors inside`]
+      : []),
     ...(settings.sidebarProjectGroupingMode !== DEFAULT_UNIFIED_SETTINGS.sidebarProjectGroupingMode
       ? [gt`Project Grouping`]
       : []),
@@ -743,6 +747,7 @@ export function useSettingsRestore(onRestored?: () => void) {
       hostRequestNotificationsEnabled: DEFAULT_UNIFIED_SETTINGS.hostRequestNotificationsEnabled,
       inAppNotificationsEnabled: DEFAULT_UNIFIED_SETTINGS.inAppNotificationsEnabled,
       notificationsOnlyWhenNeeded: DEFAULT_UNIFIED_SETTINGS.notificationsOnlyWhenNeeded,
+      terminalEditorMultiplexer: DEFAULT_UNIFIED_SETTINGS.terminalEditorMultiplexer,
       wordWrap: DEFAULT_UNIFIED_SETTINGS.wordWrap,
       persistComposerContextStrip: DEFAULT_UNIFIED_SETTINGS.persistComposerContextStrip,
       sharedPanelWidth: DEFAULT_UNIFIED_SETTINGS.sharedPanelWidth,
@@ -1329,6 +1334,8 @@ export function GeneralSettingsPanel() {
           }
         />
       </SettingsSection>
+
+      <TerminalEditorSettings />
 
       <SettingsSection id="privacy" title={gt`Privacy & telemetry`}>
         <TelemetrySettings />

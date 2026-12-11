@@ -19,6 +19,7 @@ import { EDITORS } from "@t3tools/contracts";
 import { resolveEditorCommand } from "@t3tools/shared/editor";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { SpawnExecutableResolution } from "@t3tools/shared/shell";
+import { POSIX_SCRIPT, terminalSessionName } from "@t3tools/shared/terminalEditor";
 import * as ExternalLauncher from "./externalLauncher.ts";
 import * as DesktopTelemetryReceiver from "../resourceTelemetry/DesktopTelemetryReceiver.ts";
 import { WindowsVerbatimSpawn } from "./windowsVerbatimSpawn.ts";
@@ -1563,6 +1564,153 @@ it.effect.skipIf(windowsHost)(
         yield* resolve(),
         Option.some({ command: path.join(toolbox, "idea2"), baseArgs: [] }),
       );
+    }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
+);
+
+const ghosttyVersion = (version: string) => (command: ChildProcess.StandardCommand) =>
+  command.args[0] === "+version" ? { stdout: `Ghostty ${version}\n` } : undefined;
+
+it.effect.skipIf(windowsHost)(
+  "offers Neovim only with Ghostty 1.2 or newer and a Linux display",
+  () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const home = yield* fs.makeTempDirectoryScoped({ prefix: "t3-editor-neovim-" });
+      const [nvimBin, ghosttyBin] = [path.join(home, "nvim-bin"), path.join(home, "ghostty-bin")];
+      yield* writeKiroScripts([path.join(nvimBin, "nvim"), path.join(ghosttyBin, "ghostty")]);
+      const offersNeovim = (PATH: string, version: string, display: Record<string, string>) =>
+        Effect.gen(function* () {
+          const launcher = yield* ExternalLauncher.ExternalLauncher;
+          return (yield* launcher.resolveAvailableEditors()).includes("neovim");
+        }).pipe(
+          Effect.provide(
+            layerTest({
+              platform: "linux",
+              env: { PATH, ...display },
+              path: withSystemBin(path, path.join(home, "system-bin")),
+              spawnResult: ghosttyVersion(version),
+            }),
+          ),
+          Effect.provideService(HostProcess.Environment, { PATH, ...display }),
+        );
+      const both = `${nvimBin}:${ghosttyBin}`;
+      assert.deepEqual(
+        {
+          noGhostty: yield* offersNeovim(nvimBin, "1.4.0", { DISPLAY: ":0" }),
+          oldGhostty: yield* offersNeovim(both, "1.1.0", { DISPLAY: ":0" }),
+          noDisplay: yield* offersNeovim(both, "1.4.0", {}),
+          ready: yield* offersNeovim(both, "1.4.0", { DISPLAY: ":0" }),
+        },
+        { noGhostty: false, oldGhostty: false, noDisplay: false, ready: true },
+      );
+    }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
+);
+
+it.effect.skipIf(windowsHost)(
+  "opens Neovim through the launch script in a Ghostty window keyed by the project",
+  () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const home = yield* fs.makeTempDirectoryScoped({ prefix: "t3-editor-neovim-" });
+      const [bin, project] = [path.join(home, "bin"), path.join(home, "project")];
+      const ghostty = path.join(bin, "ghostty");
+      yield* writeKiroScripts([path.join(bin, "nvim"), ghostty]);
+      yield* fs.makeDirectory(project);
+      const file = path.join(project, "src/index.ts");
+      const launch = (
+        PATH: string,
+        input: Omit<ExternalLauncher.LaunchEditorInput, "editor">,
+        {
+          platform = "linux",
+          extraEnv,
+        }: { platform?: "darwin" | "linux"; extraEnv?: Record<string, string> } = {},
+      ) => {
+        const spawned: ChildProcess.StandardCommand[] = [];
+        const env = { PATH, DISPLAY: ":0", ...extraEnv };
+        return Effect.gen(function* () {
+          const launcher = yield* ExternalLauncher.ExternalLauncher;
+          yield* launcher.launchEditor({ ...input, editor: "neovim" });
+          return spawned
+            .filter(({ args }) => args[0] !== "+version")
+            .map(({ command, args }) => [command, args.map(String)] as const);
+        }).pipe(
+          Effect.provide(
+            layerTest({
+              platform,
+              env,
+              onSpawn: (command) => void spawned.push(command),
+              spawnResult: ghosttyVersion("1.4.0"),
+              existingPaths: ["/Applications/Ghostty.app"],
+            }),
+          ),
+          Effect.provideService(HostProcess.Environment, env),
+        );
+      };
+      const session = `T3_EDITOR_SESSION=${terminalSessionName(project)}`;
+      const window = (
+        env: ReadonlyArray<string>,
+      ): ReadonlyArray<readonly [string, ReadonlyArray<string>]> => [
+        [
+          ghostty,
+          [
+            `--working-directory=${project}`,
+            "-e",
+            "/usr/bin/env",
+            ...env,
+            "/bin/sh",
+            "-c",
+            POSIX_SCRIPT,
+          ],
+        ],
+      ];
+      const folder = [`T3_EDITOR_PATH=${project}`, "T3_EDITOR_MUX=none", session];
+
+      assert.deepEqual(yield* launch(bin, { cwd: project }), window([`PATH=${bin}`, ...folder]));
+      const positioned = {
+        cwd: file,
+        position: { line: 12, column: 3 },
+        projectRoot: project,
+        multiplexer: "zellij",
+      } as const;
+      assert.deepEqual(
+        yield* launch(bin, positioned),
+        window([
+          `PATH=${bin}`,
+          `T3_EDITOR_PATH=${file}`,
+          `T3_EDITOR_ROOT=${project}`,
+          "T3_EDITOR_MUX=zellij",
+          session,
+          "T3_EDITOR_LINE=12",
+          "T3_EDITOR_COLUMN=3",
+        ]),
+      );
+      // A session that outlives an AppImage server must not keep its temporary mount on PATH.
+      assert.deepEqual(
+        yield* launch(
+          `/tmp/.mount_x/usr/bin:${bin}`,
+          { cwd: project },
+          { extraEnv: { APPDIR: "/tmp/.mount_x" } },
+        ),
+        window([`PATH=${bin}`, ...folder]),
+      );
+
+      // On macOS the project's window is reused, and a file is first loaded into its Neovim.
+      for (const [input, send] of [
+        [positioned, "'T3_EDITOR_LINE=12' 'T3_EDITOR_COLUMN=3' 'T3_EDITOR_MODE=send' '/bin/sh'"],
+        [{ cwd: project }, undefined],
+      ] as const) {
+        const [[command, args] = ["", []]] = yield* launch(bin, input, { platform: "darwin" });
+        const script = args.indexOf("/bin/sh");
+        assert.deepEqual(
+          [command, args[script + 4]],
+          ["/usr/bin/env", terminalSessionName(project)],
+        );
+        const sendArg = args.slice(0, script).find((arg) => arg.startsWith("T3_SEND="));
+        if (send === undefined) assert.isUndefined(sendArg);
+        else assert.include(sendArg ?? "", send);
+      }
     }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
 );
 
