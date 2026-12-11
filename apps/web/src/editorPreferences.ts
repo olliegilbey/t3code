@@ -105,7 +105,7 @@ export function useOpenInPreferredEditor(
 
   return async (
     targetPath: string,
-    options?: { readonly exactPath?: boolean },
+    options?: { readonly exactPath?: boolean; readonly isDirectory?: boolean },
   ): Promise<
     AtomCommandResult<
       EditorId,
@@ -132,26 +132,34 @@ export function useOpenInPreferredEditor(
         : options?.exactPath
           ? targetPath
           : splitFilePathPosition(targetPath).path;
-      if (
+      const opened =
         editor !== null &&
         (await openRemoteEditor({
           editor,
           host: remote.host,
           absolutePath,
-          isFile: true,
+          isFile: !options?.isDirectory,
           ...(multiplexer === undefined ? {} : { multiplexer }),
-        }))
-      ) {
-        return AsyncResult.success(editor);
-      }
+        }));
+      return opened
+        ? AsyncResult.success(editor)
+        : AsyncResult.failure(
+            Cause.fail(
+              new PreferredEditorUnavailableError({
+                environmentId,
+                targetPath,
+                availableEditorIds: viewerEditors,
+              }),
+            ),
+          );
     }
-    if (remote.mode !== "local-exec") {
+    if (remote.mode === "remote-unavailable") {
       return AsyncResult.failure(
         Cause.fail(
           new PreferredEditorUnavailableError({
             environmentId,
             targetPath,
-            availableEditorIds: remote.mode === "remote-links" ? viewerEditors : [],
+            availableEditorIds: [],
           }),
         ),
       );

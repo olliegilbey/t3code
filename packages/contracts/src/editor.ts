@@ -165,7 +165,7 @@ export type FileManagerRevealKind = typeof FileManagerRevealKind.Type;
 export const TerminalMultiplexer = Schema.Literals(["zellij", "tmux"]);
 export type TerminalMultiplexer = typeof TerminalMultiplexer.Type;
 
-export const TERMINAL_EDITOR_IDS: ReadonlyArray<EditorId> = EDITORS.flatMap((editor) =>
+const TERMINAL_EDITOR_IDS: ReadonlyArray<EditorId> = EDITORS.flatMap((editor) =>
   "terminal" in editor ? [editor.id] : [],
 );
 

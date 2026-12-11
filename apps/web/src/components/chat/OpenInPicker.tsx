@@ -123,8 +123,8 @@ export const OpenInPicker = memo(function OpenInPicker({
     if (!editor || isEditorUnavailable(editor)) return false;
     if (remote.mode === "remote-unavailable") return false;
     if (remote.mode === "remote-links") {
-      // Only record hint-seen/preferred when the shell actually accepted
-      // the URL (an older desktop build can refuse the editor scheme).
+      // Only record hint-seen/preferred when the open was accepted (an older
+      // desktop build can refuse the editor scheme or lack the Neovim bridge).
       const opened = await openRemoteEditor({
         editor,
         host: remote.host,

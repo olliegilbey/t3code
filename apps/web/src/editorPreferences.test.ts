@@ -111,7 +111,7 @@ it("opens a saved Devin preference", async () => {
 it.each([
   ["neovim", { multiplexer: "zellij" }],
   ["vscode", {}],
-] as const)("passes the multiplexer setting to the server only for %s", async (editor, extra) => {
+] as const)("sends the multiplexer only for terminal editors (%s)", async (editor, extra) => {
   state.allowed.add(secondary);
   state.multiplexer = "zellij";
   state.getPreference.mockReturnValue(editor);
@@ -140,12 +140,28 @@ it("opens a remote environment's file on this device without its position", asyn
   expect(state.run).not.toHaveBeenCalled();
 });
 
-it.each<[string, RemoteOpenState, readonly EditorId[]]>([
-  ["has no route", { mode: "remote-unavailable" }, []],
-  ["refuses the open", { mode: "remote-links", host: devbox }, ["neovim"]],
+it.each([
+  [{ isDirectory: true }, false],
+  [undefined, true],
+])("opens a remote folder as a folder (%o)", async (options, isFile) => {
+  state.remote = { mode: "remote-links", host: devbox };
+  state.viewerEditors = ["vscode"];
+  const open = useOpenInPreferredEditor(secondary, []);
+  expect(await open("/work", options)).toMatchObject({ _tag: "Success", value: "vscode" });
+  expect(state.openRemote).toHaveBeenCalledExactlyOnceWith({
+    editor: "vscode",
+    host: devbox,
+    absolutePath: "/work",
+    isFile,
+  });
+});
+
+it.each<[string, RemoteOpenState, readonly EditorId[], number]>([
+  ["has no route", { mode: "remote-unavailable" }, [], 0],
+  ["refuses the open", { mode: "remote-links", host: devbox }, ["neovim"], 1],
 ])(
   "fails without asking the server when a remote environment %s",
-  async (_case, remote, availableEditorIds) => {
+  async (_case, remote, availableEditorIds, remoteOpens) => {
     state.allowed.add(secondary);
     state.remote = remote;
     state.viewerEditors = ["neovim"];
@@ -156,6 +172,7 @@ it.each<[string, RemoteOpenState, readonly EditorId[]]>([
     const error = Cause.squash(result.cause);
     expect(error).toBeInstanceOf(PreferredEditorUnavailableError);
     expect(error).toMatchObject({ availableEditorIds });
+    expect(state.openRemote).toHaveBeenCalledTimes(remoteOpens);
     expect(state.run).not.toHaveBeenCalled();
   },
 );

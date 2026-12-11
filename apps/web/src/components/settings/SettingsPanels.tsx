@@ -914,61 +914,6 @@ export function GeneralSettingsPanel() {
             />
           }
         />
-        <SettingsRow
-          title={gt`Run terminal editors inside`}
-          description={
-            <T>
-              Neovim opens in a named zellij or tmux session for each folder, so opening it again
-              reattaches.
-            </T>
-          }
-          resetAction={
-            settings.terminalEditorMultiplexer !==
-            DEFAULT_UNIFIED_SETTINGS.terminalEditorMultiplexer ? (
-              <SettingResetButton
-                ariaLabel={gt`Reset terminal editor multiplexer to default`}
-                onClick={() =>
-                  updateSettings({
-                    terminalEditorMultiplexer: DEFAULT_UNIFIED_SETTINGS.terminalEditorMultiplexer,
-                  })
-                }
-              />
-            ) : null
-          }
-          control={
-            <Select
-              value={settings.terminalEditorMultiplexer}
-              onValueChange={(value) => {
-                if (value === "none" || value === "zellij" || value === "tmux") {
-                  updateSettings({ terminalEditorMultiplexer: value });
-                }
-              }}
-            >
-              <SelectTrigger
-                size="sm"
-                className="w-full sm:w-40"
-                aria-label={gt`Run terminal editors inside`}
-              >
-                <SelectValue>
-                  {settings.terminalEditorMultiplexer === "none"
-                    ? gt({ context: "no terminal multiplexer" })`None`
-                    : settings.terminalEditorMultiplexer}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectPopup align="end" alignItemWithTrigger={false}>
-                <SelectItem hideIndicator value="none">
-                  {gt({ context: "no terminal multiplexer" })`None`}
-                </SelectItem>
-                <SelectItem hideIndicator value="zellij">
-                  zellij
-                </SelectItem>
-                <SelectItem hideIndicator value="tmux">
-                  tmux
-                </SelectItem>
-              </SelectPopup>
-            </Select>
-          }
-        />
       </SettingsSection>
 
       <SettingsSection id="sidebar" title={gt`Sidebar`}>
@@ -1340,6 +1285,64 @@ export function GeneralSettingsPanel() {
                 </SelectItem>
                 <SelectItem hideIndicator value="24-hour">
                   {m(TIMESTAMP_FORMAT_LABELS["24-hour"])}
+                </SelectItem>
+              </SelectPopup>
+            </Select>
+          }
+        />
+      </SettingsSection>
+
+      <SettingsSection id="editors" title={gt`Editors`}>
+        <SettingsRow
+          {...setting("terminal-editor-multiplexer")}
+          description={
+            <T>
+              Neovim opens in a named zellij or tmux session for each folder, so opening it again
+              reattaches.
+            </T>
+          }
+          resetAction={
+            settings.terminalEditorMultiplexer !==
+            DEFAULT_UNIFIED_SETTINGS.terminalEditorMultiplexer ? (
+              <SettingResetButton
+                ariaLabel={gt`Reset terminal editor multiplexer to default`}
+                onClick={() =>
+                  updateSettings({
+                    terminalEditorMultiplexer: DEFAULT_UNIFIED_SETTINGS.terminalEditorMultiplexer,
+                  })
+                }
+              />
+            ) : null
+          }
+          control={
+            <Select
+              value={settings.terminalEditorMultiplexer}
+              onValueChange={(value) => {
+                if (value === "none" || value === "zellij" || value === "tmux") {
+                  updateSettings({ terminalEditorMultiplexer: value });
+                }
+              }}
+            >
+              <SelectTrigger
+                size="sm"
+                className="w-full sm:w-40"
+                aria-label={gt`Run terminal editors inside`}
+              >
+                <SelectValue>
+                  {settings.terminalEditorMultiplexer === "none"
+                    ? gt({ context: "no terminal multiplexer" })`None`
+                    : settings.terminalEditorMultiplexer}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectPopup align="end" alignItemWithTrigger={false}>
+                <SelectItem hideIndicator value="none">
+                  {gt({ context: "no terminal multiplexer" })`None`}
+                </SelectItem>
+                <SelectItem hideIndicator value="zellij">
+                  zellij
+                </SelectItem>
+                <SelectItem hideIndicator value="tmux">
+                  tmux
                 </SelectItem>
               </SelectPopup>
             </Select>

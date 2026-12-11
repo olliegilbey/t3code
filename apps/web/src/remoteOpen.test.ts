@@ -173,8 +173,27 @@ describe("openRemoteEditor", () => {
   });
 
   it.each([
+    [false, "vscode://vscode-remote/ssh-remote+ollie%40devbox/w/repo?windowId=_blank"],
+    [true, "vscode://vscode-remote/ssh-remote+ollie%40devbox/w/repo:1:1"],
+  ])("adds a VS Code file position only when isFile is %s", async (isFile, url) => {
+    const openExternal = vi.fn().mockResolvedValue(true);
+    vi.stubGlobal("window", { desktopBridge: { openExternal } });
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
+    expect(
+      await openRemoteEditor({ editor: "vscode", host, absolutePath: "/w/repo", isFile }),
+    ).toBe(true);
+    expect(openExternal).toHaveBeenCalledExactlyOnceWith(url);
+  });
+
+  it.each([
     ["no desktop bridge", {}],
     ["a desktop build without the method", { desktopBridge: { openExternal: vi.fn() } }],
+    [
+      "a bridge call that rejects",
+      { desktopBridge: { openRemoteTerminalEditor: vi.fn().mockRejectedValue(new Error("ssh")) } },
+    ],
   ])("reports Neovim unopened with %s", async (_name, page) => {
     vi.stubGlobal("window", page);
     onTestFinished(() => {
