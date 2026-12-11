@@ -125,6 +125,7 @@ describe("remote terminal editor", () => {
     ["~/x", true],
     ["rel/x", false],
     ["/a\nb", false],
+    ["/a\\b", false],
     ["C:\\x", false],
   ] as const)("judges the remote path %j", (value, accepted) =>
     expect(isRemoteEditorPath(value)).toBe(accepted),
@@ -150,9 +151,12 @@ describe("remote terminal editor", () => {
     ]);
   });
 
-  it("keeps the POSIX script free of characters other shells' quoting reads", () => {
+  it("quotes the remote path once, at a single shell layer", () => {
     expect(POSIX_SCRIPT).not.toContain("'");
     expect(POSIX_SCRIPT).not.toContain("\\");
+    const script = remoteEditorScript({ absolutePath: "/it's" });
+    expect(script).toContain(`T3_EDITOR_PATH='/it'\\''s'`);
+    expect(script).not.toContain(`'\\'''\\''`);
   });
 
   it.live.skipIf(HostProcess.Platform.defaultValue() === "win32")(

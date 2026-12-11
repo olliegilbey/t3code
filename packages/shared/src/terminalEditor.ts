@@ -126,12 +126,12 @@ export function isSafeSshDestinationPart(value: string): boolean {
 }
 
 export function isRemoteEditorPath(value: string): boolean {
-  return (value.startsWith("/") || value.startsWith("~/")) && !/[\0\r\n]/.test(value);
+  return (value.startsWith("/") || value.startsWith("~/")) && !/[\0\r\n\\]/.test(value);
 }
 
 // Passes through the remote login shell's quoting (bash, zsh or fish), so it must contain no
-// single quotes or backslashes. It reads only $1 (path), $2 (multiplexer) and $3 (session).
-export const POSIX_SCRIPT = `p=$1; mux=$2; session=$3
+// single quotes or backslashes. Its inputs arrive as environment variables, not arguments.
+export const POSIX_SCRIPT = `p=$T3_EDITOR_PATH; mux=$T3_EDITOR_MUX; session=$T3_EDITOR_SESSION
 case $p in "~/"*) p=$HOME/\${p#"~/"};; esac
 infocmp "$TERM" >/dev/null 2>&1 || TERM=xterm-256color
 export TERM
@@ -153,19 +153,21 @@ const SSH_WRAPPER = `"$@"; s=$?; if [ "$s" -eq 255 ]; then echo; echo "T3 Code: 
 
 const shellQuote = (value: string) => `'${value.replaceAll("'", `'\\''`)}'`;
 
+const LOGIN_SHELL_COMMAND = `exec sh -c ${shellQuote(POSIX_SCRIPT)}`;
+
+// The path is quoted once, in the outer layer: nested quoting reads differently under fish.
+// The multiplexer and session name use only characters no shell treats specially.
 export function remoteEditorScript(input: {
   readonly absolutePath: string;
   readonly multiplexer?: TerminalMultiplexer | undefined;
 }): string {
-  const inner = [
-    "exec sh -c",
-    shellQuote(POSIX_SCRIPT),
-    "sh",
-    shellQuote(input.absolutePath),
-    shellQuote(input.multiplexer ?? "none"),
-    shellQuote(terminalSessionName(input.absolutePath)),
+  return [
+    "exec env",
+    `T3_EDITOR_PATH=${shellQuote(input.absolutePath)}`,
+    `T3_EDITOR_MUX=${input.multiplexer ?? "none"}`,
+    `T3_EDITOR_SESSION=${terminalSessionName(input.absolutePath)}`,
+    `"$SHELL" -ilc ${shellQuote(LOGIN_SHELL_COMMAND)}`,
   ].join(" ");
-  return `exec "$SHELL" -ilc ${shellQuote(inner)}`;
 }
 
 export function remoteEditorSshCommand(input: {
