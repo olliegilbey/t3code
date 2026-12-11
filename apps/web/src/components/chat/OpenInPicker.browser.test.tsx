@@ -4,6 +4,7 @@ import { AsyncResult } from "effect/reactivity";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { act, render as renderUi } from "../../../test/render";
+import { shortcutLabelForCommand } from "../../keybindings";
 import type { RemoteOpenState } from "../../remoteOpen";
 
 const state = vi.hoisted(() => ({
@@ -142,12 +143,18 @@ async function setup() {
     return event;
   }
 
-  function FavoriteEditorFallback({ openInCwd = "/work/project" }: { openInCwd?: string }) {
+  function FavoriteEditorFallback({
+    openInCwd = "/work/project",
+    availableEditors = editors,
+  }: {
+    openInCwd?: string;
+    availableEditors?: readonly EditorId[];
+  }) {
     useOpenFavoriteEditorShortcut({
       enabled: true,
       environmentId: selected,
       keybindings: DEFAULT_RESOLVED_KEYBINDINGS,
-      availableEditors: editors,
+      availableEditors,
       openInCwd,
     });
     return null;
@@ -216,6 +223,42 @@ describe("previewed file targets", () => {
     );
     await pressOpenFavorite();
     expect(state.run).toHaveBeenLastCalledWith(exact);
+  });
+});
+
+describe("terminal editor", () => {
+  it("lists first and opens on its own shortcut without becoming the favorite", async () => {
+    await using fixture = await setup();
+    const { screen, renderPicker, byLabel, menuItems, click, FavoriteEditorFallback } = fixture;
+    state.allowed.add(selected);
+    const available: readonly EditorId[] = ["vscode", "neovim"];
+    const label = (command: "editor.openFavorite" | "editor.openTerminalEditor") =>
+      shortcutLabelForCommand(DEFAULT_RESOLVED_KEYBINDINGS, command, "Linux");
+
+    await renderPicker(available, true);
+    await click(byLabel("Choose editor"));
+    expect(menuItems().map((item) => item.textContent)).toEqual([
+      `Neovim${label("editor.openTerminalEditor")}`,
+      `VS Code${label("editor.openFavorite")}`,
+    ]);
+    expect(byLabel("Open in VS Code")).toBeTruthy();
+
+    await act(async () => screen.rerender(<FavoriteEditorFallback availableEditors={available} />));
+    const event = new KeyboardEvent("keydown", {
+      key: "o",
+      code: "KeyO",
+      ctrlKey: true,
+      altKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    await act(async () => document.body.dispatchEvent(event));
+    expect(event.defaultPrevented).toBe(true);
+    expect(state.run).toHaveBeenCalledExactlyOnceWith({
+      environmentId: selected,
+      input: { cwd: "/work/project", editor: "neovim", position: {} },
+    });
+    expect(state.setPreferred).not.toHaveBeenCalled();
   });
 });
 
