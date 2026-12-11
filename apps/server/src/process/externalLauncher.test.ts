@@ -19,6 +19,7 @@ import { EDITORS } from "@t3tools/contracts";
 import { resolveEditorCommand } from "@t3tools/shared/editor";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { SpawnExecutableResolution } from "@t3tools/shared/shell";
+import { terminalSessionName } from "@t3tools/shared/terminalEditor";
 import * as ExternalLauncher from "./externalLauncher.ts";
 import * as DesktopTelemetryReceiver from "../resourceTelemetry/DesktopTelemetryReceiver.ts";
 import { WindowsVerbatimSpawn } from "./windowsVerbatimSpawn.ts";
@@ -1064,6 +1065,120 @@ it.effect.skipIf(windowsHost)("opens the macOS Kiro launcher on PATH without ide
       [router, ["ide", ...open]],
     ]);
   }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
+);
+
+const ghosttyVersion = (version: string) => (command: ChildProcess.StandardCommand) =>
+  command.args[0] === "+version" ? { stdout: `Ghostty ${version}\n` } : undefined;
+
+it.effect.skipIf(windowsHost)(
+  "offers Neovim only with Ghostty 1.2 or newer and a Linux display",
+  () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const home = yield* fs.makeTempDirectoryScoped({ prefix: "t3-editor-neovim-" });
+      const [nvimBin, ghosttyBin] = [path.join(home, "nvim-bin"), path.join(home, "ghostty-bin")];
+      yield* writeKiroScripts([path.join(nvimBin, "nvim"), path.join(ghosttyBin, "ghostty")]);
+      const offersNeovim = (PATH: string, version: string, display: Record<string, string>) =>
+        Effect.gen(function* () {
+          const launcher = yield* ExternalLauncher.ExternalLauncher;
+          return (yield* launcher.resolveAvailableEditors()).includes("neovim");
+        }).pipe(
+          Effect.provide(
+            layerTest({
+              platform: "linux",
+              env: { PATH, ...display },
+              path: withSystemBin(path, path.join(home, "system-bin")),
+              spawnResult: ghosttyVersion(version),
+            }),
+          ),
+          Effect.provideService(HostProcess.Environment, { PATH, ...display }),
+        );
+      const both = `${nvimBin}:${ghosttyBin}`;
+      assert.deepEqual(
+        {
+          noGhostty: yield* offersNeovim(nvimBin, "1.4.0", { DISPLAY: ":0" }),
+          oldGhostty: yield* offersNeovim(both, "1.1.0", { DISPLAY: ":0" }),
+          noDisplay: yield* offersNeovim(both, "1.4.0", {}),
+          ready: yield* offersNeovim(both, "1.4.0", { DISPLAY: ":0" }),
+        },
+        { noGhostty: false, oldGhostty: false, noDisplay: false, ready: true },
+      );
+    }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
+);
+
+it.effect.skipIf(windowsHost)(
+  "opens Neovim in a Ghostty window, inside a per-folder zellij session when zellij is installed",
+  () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const home = yield* fs.makeTempDirectoryScoped({ prefix: "t3-editor-neovim-" });
+      const [bin, muxBin, project] = [
+        path.join(home, "bin"),
+        path.join(home, "mux-bin"),
+        path.join(home, "project"),
+      ];
+      const [nvim, ghostty, zellij] = [
+        path.join(bin, "nvim"),
+        path.join(bin, "ghostty"),
+        path.join(muxBin, "zellij"),
+      ];
+      yield* writeKiroScripts([nvim, ghostty, zellij]);
+      yield* fs.makeDirectory(project);
+      const file = path.join(project, "src/index.ts");
+      const launch = (PATH: string, input: Omit<ExternalLauncher.LaunchEditorInput, "editor">) => {
+        const spawned: ChildProcess.StandardCommand[] = [];
+        return Effect.gen(function* () {
+          const launcher = yield* ExternalLauncher.ExternalLauncher;
+          yield* launcher.launchEditor({ ...input, editor: "neovim" });
+          return spawned
+            .filter(({ args }) => args[0] !== "+version")
+            .map(({ command, args }) => [command, args]);
+        }).pipe(
+          Effect.provide(
+            layerTest({
+              platform: "linux",
+              env: { PATH, DISPLAY: ":0" },
+              onSpawn: (command) => void spawned.push(command),
+              spawnResult: ghosttyVersion("1.4.0"),
+            }),
+          ),
+          Effect.provideService(HostProcess.Environment, { PATH, DISPLAY: ":0" }),
+        );
+      };
+      const window = (PATH: string, ...command: string[]) => [
+        [
+          ghostty,
+          [`--working-directory=${project}`, "-e", "/usr/bin/env", `PATH=${PATH}`, ...command],
+        ],
+      ];
+      const withZellij = `${bin}:${muxBin}`;
+
+      assert.deepEqual(yield* launch(bin, { cwd: project }), window(bin, nvim, "."));
+      assert.deepEqual(
+        yield* launch(bin, { cwd: file, position: { line: 12, column: 3 }, projectRoot: project }),
+        window(bin, nvim, "+call cursor(12,3)", file),
+      );
+      assert.deepEqual(
+        yield* launch(withZellij, { cwd: project, multiplexer: "zellij" }),
+        window(
+          withZellij,
+          zellij,
+          "attach",
+          "--create",
+          terminalSessionName(project),
+          "--close-on-exit",
+          "--",
+          nvim,
+          ".",
+        ),
+      );
+      assert.deepEqual(
+        yield* launch(bin, { cwd: project, multiplexer: "zellij" }),
+        window(bin, nvim, "."),
+      );
+    }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
 );
 
 it.effect(
