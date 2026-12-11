@@ -469,6 +469,11 @@ it.effect.skipIf(HostProcess.Platform.defaultValue() === "win32")(
         yield* fs.writeFileString(executable, "#!/bin/sh\n");
         yield* fs.chmod(executable, 0o755);
       }
+      // Neovim runs on the remote host, so only the terminal must be installed here.
+      const ghostty = path.join(home, "Applications/Ghostty.app/Contents/MacOS/ghostty");
+      yield* fs.makeDirectory(path.dirname(ghostty), { recursive: true });
+      yield* fs.writeFileString(ghostty, "#!/bin/sh\necho 'Ghostty 1.4.0'\n");
+      yield* fs.chmod(ghostty, 0o755);
       const editors = yield* probeRemoteEditors.handler(undefined).pipe(
         Effect.provideService(HostProcess.Environment, {
           HOME: home,
@@ -479,5 +484,6 @@ it.effect.skipIf(HostProcess.Platform.defaultValue() === "win32")(
       assert.include(editors, "cursor");
       assert.include(editors, "vscode");
       assert.include(editors, "webstorm");
+      assert.include(editors, "neovim");
     }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),
 );
