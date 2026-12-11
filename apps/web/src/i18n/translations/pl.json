@@ -24713,5 +24713,11 @@
   "aea976d2a7f10afd": [["environment"], ": góra gradientu"],
   "86b08d1a78ad44a0": [["environment"], ": dół gradientu"],
   "325fda463bf29047": ["Przywróć domyślny gradient: ", ["environment"]],
-  "3325de93e2654ac3": "tło odcień kolor barwa maszyna zdalny serwer devbox lokalny ssh identyfikacja"
+  "3325de93e2654ac3": "tło odcień kolor barwa maszyna zdalny serwer devbox lokalny ssh identyfikacja",
+  "6704607b3aeb4312": "Uruchamiaj edytory terminalowe w",
+  "26d330eeb3700e4d": "Edytory",
+  "d705ef7f209f5fe9": "Zresetuj multiplekser edytorów terminalowych do domyślnego",
+  "ee2092fb294c6589": "Brak",
+  "166d07a7228f738f": "Neovim otwiera się w nazwanej sesji zellij lub tmux dla każdego folderu, więc ponowne otwarcie podłącza się do niej z powrotem.",
+  "e25f88078a80634d": "neovim nvim zellij tmux multiplekser sesja terminal edytor ponowne podłączenie"
 }

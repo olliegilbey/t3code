@@ -23276,5 +23276,11 @@
   "aea976d2a7f10afd": [["environment"], " : haut du dégradé"],
   "86b08d1a78ad44a0": [["environment"], " : bas du dégradé"],
   "325fda463bf29047": ["Réinitialiser le dégradé de ", ["environment"]],
-  "3325de93e2654ac3": "fond teinte couleur machine distant serveur devbox local ssh identifier"
+  "3325de93e2654ac3": "fond teinte couleur machine distant serveur devbox local ssh identifier",
+  "6704607b3aeb4312": "Exécuter les éditeurs de terminal dans",
+  "26d330eeb3700e4d": "Éditeurs",
+  "d705ef7f209f5fe9": "Rétablir la valeur par défaut du multiplexeur des éditeurs de terminal",
+  "ee2092fb294c6589": "Aucun",
+  "166d07a7228f738f": "Neovim s’ouvre dans une session zellij ou tmux nommée pour chaque dossier, donc le rouvrir rattache cette session.",
+  "e25f88078a80634d": "neovim nvim zellij tmux multiplexeur session terminal éditeur rattacher"
 }

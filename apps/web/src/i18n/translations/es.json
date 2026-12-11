@@ -23169,5 +23169,11 @@
   "aea976d2a7f10afd": [["environment"], ": parte superior del degradado"],
   "86b08d1a78ad44a0": [["environment"], ": parte inferior del degradado"],
   "325fda463bf29047": ["Restablecer el degradado de ", ["environment"]],
-  "3325de93e2654ac3": "fondo tinte color máquina remoto servidor devbox local ssh identificar"
+  "3325de93e2654ac3": "fondo tinte color máquina remoto servidor devbox local ssh identificar",
+  "6704607b3aeb4312": "Ejecutar editores de terminal dentro de",
+  "26d330eeb3700e4d": "Editores",
+  "d705ef7f209f5fe9": "Restablecer el multiplexor de los editores de terminal al valor predeterminado",
+  "ee2092fb294c6589": "Ninguno",
+  "166d07a7228f738f": "Neovim se abre en una sesión de zellij o tmux con nombre para cada carpeta, así que al volver a abrirlo se reconecta a ella.",
+  "e25f88078a80634d": "neovim nvim zellij tmux multiplexor sesión terminal editor reconectar"
 }

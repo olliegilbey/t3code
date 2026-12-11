@@ -22869,5 +22869,11 @@
   "aea976d2a7f10afd": [["environment"], " gradient top"],
   "86b08d1a78ad44a0": [["environment"], " gradient bottom"],
   "325fda463bf29047": ["Reset ", ["environment"], " gradient to default"],
-  "3325de93e2654ac3": "background tint color colour machine remote server devbox local ssh identify"
+  "3325de93e2654ac3": "background tint color colour machine remote server devbox local ssh identify",
+  "6704607b3aeb4312": "Run terminal editors inside",
+  "26d330eeb3700e4d": "Editors",
+  "d705ef7f209f5fe9": "Reset terminal editor multiplexer to default",
+  "ee2092fb294c6589": "None",
+  "166d07a7228f738f": "Neovim opens in a named zellij or tmux session for each folder, so opening it again reattaches.",
+  "e25f88078a80634d": "neovim nvim zellij tmux multiplexer session terminal editor reattach"
 }

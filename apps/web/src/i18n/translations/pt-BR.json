@@ -23177,5 +23177,11 @@
   "aea976d2a7f10afd": [["environment"], ": topo do degradê"],
   "86b08d1a78ad44a0": [["environment"], ": base do degradê"],
   "325fda463bf29047": ["Redefinir o degradê de ", ["environment"]],
-  "3325de93e2654ac3": "fundo tom cor máquina remoto servidor devbox local ssh identificar"
+  "3325de93e2654ac3": "fundo tom cor máquina remoto servidor devbox local ssh identificar",
+  "6704607b3aeb4312": "Executar editores de terminal dentro de",
+  "26d330eeb3700e4d": "Editores",
+  "d705ef7f209f5fe9": "Redefinir o multiplexador dos editores de terminal para o padrão",
+  "ee2092fb294c6589": "Nenhum",
+  "166d07a7228f738f": "O Neovim abre em uma sessão nomeada do zellij ou tmux para cada pasta, então abri-lo de novo reconecta a essa sessão.",
+  "e25f88078a80634d": "neovim nvim zellij tmux multiplexador sessão terminal editor reconectar"
 }

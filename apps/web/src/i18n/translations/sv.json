@@ -23010,5 +23010,11 @@
   "aea976d2a7f10afd": [["environment"], ": gradientens överkant"],
   "86b08d1a78ad44a0": [["environment"], ": gradientens underkant"],
   "325fda463bf29047": ["Återställ gradienten för ", ["environment"]],
-  "3325de93e2654ac3": "bakgrund ton färg maskin fjärr server devbox lokal ssh identifiera"
+  "3325de93e2654ac3": "bakgrund ton färg maskin fjärr server devbox lokal ssh identifiera",
+  "6704607b3aeb4312": "Kör terminalredigerare i",
+  "26d330eeb3700e4d": "Redigerare",
+  "d705ef7f209f5fe9": "Återställ multiplexer för terminalredigerare till standard",
+  "ee2092fb294c6589": "Ingen",
+  "166d07a7228f738f": "Neovim öppnas i en namngiven zellij- eller tmux-session för varje mapp, så att den ansluter till samma session igen när du öppnar den på nytt.",
+  "e25f88078a80634d": "neovim nvim zellij tmux multiplexer session terminal redigerare återanslut"
 }
