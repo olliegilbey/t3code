@@ -20,6 +20,11 @@ import { stripAppImageRuntimeEnv } from "@t3tools/shared/appImageRuntimeEnv";
 import { resolveEditorCommand } from "@t3tools/shared/editor";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { isCommandAvailable, resolveSpawnCommand } from "@t3tools/shared/shell";
+import {
+  localEditorCommand,
+  resolveTerminal,
+  terminalSessionName,
+} from "@t3tools/shared/terminalEditor";
 import * as Config from "effect/Config";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
@@ -127,6 +132,7 @@ const CommandLookupEnvConfig = Config.all({
   ProgramW6432: Config.String("ProgramW6432").pipe(Config.option),
   XDG_DATA_HOME: Config.String("XDG_DATA_HOME").pipe(Config.option),
   "ProgramFiles(x86)": Config.String("ProgramFiles(x86)").pipe(Config.option),
+  APPDIR: Config.String("APPDIR").pipe(Config.option),
 }).pipe(Config.map(compactEnv));
 
 const readBrowserLaunchEnv = BrowserLaunchEnvConfig.pipe(Effect.orElseSucceed(() => ({})));
@@ -145,23 +151,29 @@ function parseTargetPathAndPosition(target: string): Option.Option<TargetPathAnd
   });
 }
 
+function resolveTargetPosition(
+  target: string,
+  position: LaunchEditorInput["position"],
+): Option.Option<TargetPathAndPosition> {
+  return position === undefined
+    ? parseTargetPathAndPosition(target)
+    : Option.fromUndefinedOr(position.line).pipe(
+        Option.map((line) => ({
+          path: target,
+          line: String(line),
+          column: Option.fromUndefinedOr(position.column).pipe(Option.map(String)),
+        })),
+      );
+}
+
 function resolveCommandEditorArgs(
-  editor: (typeof EDITORS)[number],
+  editor: Exclude<(typeof EDITORS)[number], { readonly terminal: true }>,
   target: string,
   isDirectory: boolean,
   projectRoot: string | undefined,
   position: LaunchEditorInput["position"],
 ): ReadonlyArray<string> {
-  const parsedTarget =
-    position === undefined
-      ? parseTargetPathAndPosition(target)
-      : Option.fromUndefinedOr(position.line).pipe(
-          Option.map((line) => ({
-            path: target,
-            line: String(line),
-            column: Option.fromUndefinedOr(position.column).pipe(Option.map(String)),
-          })),
-        );
+  const parsedTarget = resolveTargetPosition(target, position);
   const positionedTarget = Option.match(parsedTarget, {
     onNone: () => target,
     onSome: ({ path, line, column }) => [path, line, ...Option.toArray(column)].join(":"),
@@ -480,6 +492,9 @@ const buildAvailableEditors = Effect.fn("externalLauncher.buildAvailableEditors"
   FileSystem.FileSystem | Path.Path | ChildProcessSpawner.ChildProcessSpawner
 > {
   const available: EditorId[] = [];
+  const terminalReady =
+    (platform !== "linux" || hasGraphicalLinuxSession(env)) &&
+    Option.isSome(yield* resolveTerminal(env));
 
   for (const editor of EDITORS) {
     if (editor.commands === null) {
@@ -488,6 +503,7 @@ const buildAvailableEditors = Effect.fn("externalLauncher.buildAvailableEditors"
       }
       continue;
     }
+    if ("terminal" in editor && !terminalReady) continue;
 
     const command = yield* resolveEditorCommand(editor, env);
     if (Option.isSome(command)) {
@@ -545,6 +561,60 @@ export class ExternalLauncher extends Context.Service<
   }
 >()("t3/process/externalLauncher") {}
 
+const resolveTerminalEditorLaunch = Effect.fn("externalLauncher.resolveTerminalEditorLaunch")(
+  function* (
+    editor: Extract<(typeof EDITORS)[number], { readonly terminal: true }>,
+    input: LaunchEditorInput,
+    env: NodeJS.ProcessEnv,
+  ): Effect.fn.Return<
+    EditorLaunch,
+    ExternalLauncherError,
+    FileSystem.FileSystem | Path.Path | ChildProcessSpawner.ChildProcessSpawner
+  > {
+    if (Option.isNone(yield* resolveEditorCommand(editor, env))) {
+      return yield* new ExternalLauncherCommandNotFoundError({
+        editor: editor.id,
+        command: editor.commands[0],
+      });
+    }
+    const terminal = yield* resolveTerminal(env);
+    if (Option.isNone(terminal)) {
+      return yield* new ExternalLauncherUnsupportedEditorError({ editor: editor.id });
+    }
+
+    const target = input.cwd;
+    const isDirectory = yield* (yield* FileSystem.FileSystem).stat(target).pipe(
+      Effect.map((info) => info.type === "Directory"),
+      Effect.orElseSucceed(() => false),
+    );
+    const position = isDirectory
+      ? undefined
+      : Option.getOrUndefined(resolveTargetPosition(target, input.position));
+    const absolutePath = position?.path ?? target;
+    const projectFolder =
+      input.projectRoot ?? (isDirectory ? target : (yield* Path.Path).dirname(absolutePath));
+    const script = {
+      absolutePath,
+      projectRoot: input.projectRoot,
+      multiplexer: input.multiplexer,
+      session: terminalSessionName(projectFolder),
+      line: position && Number(position.line),
+      column: position && Option.getOrUndefined(Option.map(position.column, Number)),
+    };
+    const { PATH } = stripAppImageRuntimeEnv(env);
+    return {
+      editor: editor.id,
+      target,
+      ...terminal.value.window({
+        key: script.session,
+        workingDirectory: projectFolder,
+        command: localEditorCommand(script, PATH),
+        send: isDirectory ? undefined : localEditorCommand({ ...script, mode: "send" }, PATH),
+      }),
+    };
+  },
+);
+
 const resolveEditorLaunch = Effect.fn("resolveEditorLaunch")(function* (
   input: LaunchEditorInput,
 ): Effect.fn.Return<
@@ -562,6 +632,9 @@ const resolveEditorLaunch = Effect.fn("resolveEditorLaunch")(function* (
   const editorDef = EDITORS.find((editor) => editor.id === input.editor);
   if (!editorDef) {
     return yield* new ExternalLauncherUnknownEditorError({ editor: input.editor });
+  }
+  if ("terminal" in editorDef) {
+    return yield* resolveTerminalEditorLaunch(editorDef, input, env);
   }
 
   const target = input.cwd;

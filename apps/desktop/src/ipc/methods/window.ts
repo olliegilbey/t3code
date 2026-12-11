@@ -1,21 +1,27 @@
-import { EDITORS, EditorId, REMOTE_CAPABLE_EDITOR_IDS } from "@t3tools/contracts/editor";
+import {
+  EditorId,
+  EDITORS,
+  isTerminalEditor,
+  REMOTE_CAPABLE_EDITOR_IDS,
+} from "@t3tools/contracts/editor";
 import {
   ContextMenuItemSchema,
   ContextMenuSource,
   DesktopAppBrandingSchema,
+  type DesktopEnvironmentBootstrap,
   DesktopEnvironmentBootstrapSchema,
   DesktopMediaReadSchema,
   DesktopThemeSchema,
+  type PickedThemeFile,
   PickedThemeFileSchema,
   PickFolderOptionsSchema,
   PRIMARY_LOCAL_ENVIRONMENT_ID,
   SystemSettingsPaneSchema,
-  type DesktopEnvironmentBootstrap,
-  type PickedThemeFile,
 } from "@t3tools/contracts/ipc";
 import { DatabaseMigrationProgress } from "@t3tools/contracts/server";
 import { PROJECT_FAVICON_EXTENSIONS } from "@t3tools/shared/projectFavicon";
 import { resolveEditorCommand } from "@t3tools/shared/editor";
+import { resolveTerminal } from "@t3tools/shared/terminalEditor";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { isRelayTracingEnabled } from "@t3tools/shared/otelEnvironment";
 import * as FileSystem from "effect/FileSystem";
@@ -580,9 +586,12 @@ export const probeRemoteEditors = DesktopIpc.makeIpcMethod({
   result: Schema.Array(EditorId),
   handler: Effect.fn("desktop.ipc.window.probeRemoteEditors")(function* () {
     const env = yield* HostProcess.Environment;
+    // Terminal editors run on the remote host; only the terminal has to be installed here.
+    const hasTerminal = yield* Effect.cached(resolveTerminal(env).pipe(Effect.map(Option.isSome)));
     const resolved = yield* Effect.forEach(
       REMOTE_CAPABLE_EDITOR_IDS,
       (editorId) => {
+        if (isTerminalEditor(editorId)) return hasTerminal;
         const editor = EDITORS.find((editor) => editor.id === editorId);
         return editor
           ? resolveEditorCommand(editor, env).pipe(Effect.map(Option.isSome))

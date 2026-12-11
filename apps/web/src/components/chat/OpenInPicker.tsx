@@ -2,7 +2,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { ThreadDetailsControl } from "./ThreadDetailsControl";
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { buildRemoteOpenUrl, EditorId } from "@t3tools/contracts/editor";
+import { EditorId, isTerminalEditor } from "@t3tools/contracts/editor";
 import { T, useGT, useMessages } from "gt-react";
 import { memo, use, useRef } from "react";
 import { BackgroundThreadContext } from "./backgroundThread";
@@ -12,10 +12,11 @@ import { usePreferredEditor } from "../../editorPreferences";
 import { editorLabelForPlatform } from "../../editorLabels";
 import type { MessageResolver } from "../../i18n/messages";
 import {
-  openRemoteEditorUrl,
+  openRemoteEditor,
   useRemoteCapableEditors,
   useRemoteOpenHint,
   useRemoteOpenState,
+  useTerminalEditorMultiplexer,
 } from "../../remoteOpen";
 import { environmentCatalog } from "../../connection/catalog";
 import { ChevronDownIcon, SquareArrowOutUpRightIcon } from "lucide-react";
@@ -61,9 +62,11 @@ function getOpenInIconClass(kind: OpenInOption["kind"]) {
 export const OpenInPicker = memo(function OpenInPicker({
   environmentId,
   openFavoriteEditorShortcutLabel,
+  openTerminalEditorShortcutLabel = null,
   availableEditors,
   openInCwd,
   openInCwdIsFile = false,
+  projectRoot,
   compact = false,
   enableShortcut = true,
   displayMode = "toolbar",
@@ -71,9 +74,11 @@ export const OpenInPicker = memo(function OpenInPicker({
 }: {
   environmentId: EnvironmentId;
   openFavoriteEditorShortcutLabel: string | null;
+  openTerminalEditorShortcutLabel?: string | null;
   availableEditors: ReadonlyArray<EditorId>;
   openInCwd: string | null;
   openInCwdIsFile?: boolean;
+  projectRoot?: string;
   compact?: boolean;
   enableShortcut?: boolean;
   displayMode?: "toolbar" | "panel";
@@ -96,6 +101,7 @@ export const OpenInPicker = memo(function OpenInPicker({
     environmentCatalog.catalogValueAtom,
     (catalog) => catalog.entries.get(environmentId)?.target.label ?? null,
   );
+  const multiplexer = useTerminalEditorMultiplexer();
   // Remote editors run on the viewing machine; only desktop can probe that PATH.
   const effectiveEditors = remote.mode === "local-exec" ? availableEditors : remoteCapableEditors;
   const [preferredEditor, setPreferredEditor] = usePreferredEditor(effectiveEditors);
@@ -108,16 +114,16 @@ export const OpenInPicker = memo(function OpenInPicker({
     if (!editor || isEditorUnavailable(editor)) return false;
     if (remote.mode === "remote-unavailable") return false;
     if (remote.mode === "remote-links") {
-      const url = buildRemoteOpenUrl({
+      // Only record hint-seen/preferred when the open was accepted (an older
+      // desktop build can refuse the editor scheme or lack the Neovim bridge).
+      const opened = await openRemoteEditor({
         editor,
-        ...remote.host,
+        host: remote.host,
         absolutePath: openInCwd,
         isFile: openInCwdIsFile,
+        ...(projectRoot ? { projectRoot } : {}),
+        ...(multiplexer === undefined ? {} : { multiplexer }),
       });
-      if (url === undefined) return false;
-      // Only record hint-seen/preferred when the shell actually accepted
-      // the URL (an older desktop build can refuse the editor scheme).
-      const opened = await openRemoteEditorUrl(url);
       if (!opened) return false;
       markRemoteHintSeen();
       setPreferredEditor(editor);
@@ -130,11 +136,21 @@ export const OpenInPicker = memo(function OpenInPicker({
         cwd: openInCwd,
         editor,
         position: {},
+        ...(projectRoot ? { projectRoot } : {}),
         ...(fileManagerAction === "reveal" && editor === "file-manager" ? { reveal: true } : {}),
+        ...(multiplexer && isTerminalEditor(editor) ? { multiplexer } : {}),
       },
     });
     setPreferredEditor(editor);
     return (await result)._tag === "Success";
+  };
+
+  const terminalEditor = effectiveEditors.find(isTerminalEditor) ?? null;
+  const rowShortcut = (editor: EditorId) => {
+    const label =
+      (editor === preferredEditor ? openFavoriteEditorShortcutLabel : null) ??
+      (editor === terminalEditor ? openTerminalEditorShortcutLabel : null);
+    return label && <MenuShortcut>{label}</MenuShortcut>;
   };
 
   const backgroundThread = use(BackgroundThreadContext);
@@ -176,9 +192,7 @@ export const OpenInPicker = memo(function OpenInPicker({
             >
               <Icon aria-hidden="true" className={getOpenInIconClass(kind)} />
               <MenuItemLabel>{label}</MenuItemLabel>
-              {value === preferredEditor && openFavoriteEditorShortcutLabel && (
-                <MenuShortcut>{openFavoriteEditorShortcutLabel}</MenuShortcut>
-              )}
+              {rowShortcut(value)}
             </MenuItem>
           ))}
           {remote.mode === "remote-links" && !remoteHintSeen && (
