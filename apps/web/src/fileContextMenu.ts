@@ -1,7 +1,7 @@
 import {
   AuthOrchestrationOperateScope,
-  buildRemoteOpenUrl,
   EDITORS,
+  isTerminalEditor,
   type ContextMenuItem,
   type EditorId,
   type EnvironmentId,
@@ -17,9 +17,10 @@ import {
 import { useEditorMenuIcons } from "./editorMenuIcons";
 import { readLocalApi } from "./localApi";
 import {
-  openRemoteEditorUrl,
+  openRemoteEditor,
   useRemoteCapableEditors,
   useRemoteOpenResolution,
+  useTerminalEditorMultiplexer,
 } from "./remoteOpen";
 import { serverEnvironment } from "./state/server";
 import { useEnvironmentScope } from "./state/session";
@@ -117,6 +118,7 @@ export function useFileContextMenu(environmentId: EnvironmentId | null) {
 
   const remoteOpen = useRemoteOpenResolution(environmentId);
   const remoteCapableEditors = useRemoteCapableEditors();
+  const multiplexer = useTerminalEditorMultiplexer();
   const mode = environmentId !== null && remoteOpen.isResolved ? remoteOpen.state.mode : null;
   // Shell actions run on the server host, which is the viewer's machine only in local-exec.
   const canOperateHost = useEnvironmentScope(environmentId, AuthOrchestrationOperateScope);
@@ -163,13 +165,14 @@ export function useFileContextMenu(environmentId: EnvironmentId | null) {
     if (action !== "open" && !reveal && !capabilities.editorIds.includes(editor)) return;
 
     if (remoteHost !== null) {
-      const url = buildRemoteOpenUrl({
+      const opened = await openRemoteEditor({
         editor,
-        ...remoteHost,
+        host: remoteHost,
         absolutePath,
         isFile: target.isDirectory !== true,
+        ...(multiplexer === undefined ? {} : { multiplexer }),
       });
-      if (url !== undefined && (await openRemoteEditorUrl(url))) return;
+      if (opened) return;
       toastManager.add({
         type: "error",
         title: editorFailureTitle(editor),
@@ -180,7 +183,13 @@ export function useFileContextMenu(environmentId: EnvironmentId | null) {
 
     const result = await openInEditor({
       environmentId,
-      input: { cwd: absolutePath, editor, position: {}, ...(reveal ? { reveal: true } : {}) },
+      input: {
+        cwd: absolutePath,
+        editor,
+        position: {},
+        ...(reveal ? { reveal: true } : {}),
+        ...(multiplexer && isTerminalEditor(editor) ? { multiplexer } : {}),
+      },
     });
     if (result._tag !== "Failure") return;
     toastManager.add({

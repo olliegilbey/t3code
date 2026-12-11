@@ -554,6 +554,9 @@ export function useSettingsRestore(onRestored?: () => void) {
     ...(settings.inAppNotificationsEnabled !== DEFAULT_UNIFIED_SETTINGS.inAppNotificationsEnabled
       ? [gt`In-app notifications`]
       : []),
+    ...(settings.terminalEditorMultiplexer !== DEFAULT_UNIFIED_SETTINGS.terminalEditorMultiplexer
+      ? [gt`Run terminal editors inside`]
+      : []),
     ...(settings.sidebarProjectGroupingMode !== DEFAULT_UNIFIED_SETTINGS.sidebarProjectGroupingMode
       ? [gt`Project Grouping`]
       : []),
@@ -744,6 +747,7 @@ export function useSettingsRestore(onRestored?: () => void) {
       timestampFormat: DEFAULT_UNIFIED_SETTINGS.timestampFormat,
       notificationMode: DEFAULT_UNIFIED_SETTINGS.notificationMode,
       inAppNotificationsEnabled: DEFAULT_UNIFIED_SETTINGS.inAppNotificationsEnabled,
+      terminalEditorMultiplexer: DEFAULT_UNIFIED_SETTINGS.terminalEditorMultiplexer,
       wordWrap: DEFAULT_UNIFIED_SETTINGS.wordWrap,
       persistComposerContextStrip: DEFAULT_UNIFIED_SETTINGS.persistComposerContextStrip,
       environmentGradients: DEFAULT_UNIFIED_SETTINGS.environmentGradients,
@@ -908,6 +912,61 @@ export function GeneralSettingsPanel() {
               onCheckedChange={(checked) => updateSettings({ inAppNotificationsEnabled: checked })}
               aria-label={gt`In-app notifications`}
             />
+          }
+        />
+        <SettingsRow
+          title={gt`Run terminal editors inside`}
+          description={
+            <T>
+              Neovim opens in a named zellij or tmux session for each folder, so opening it again
+              reattaches.
+            </T>
+          }
+          resetAction={
+            settings.terminalEditorMultiplexer !==
+            DEFAULT_UNIFIED_SETTINGS.terminalEditorMultiplexer ? (
+              <SettingResetButton
+                ariaLabel={gt`Reset terminal editor multiplexer to default`}
+                onClick={() =>
+                  updateSettings({
+                    terminalEditorMultiplexer: DEFAULT_UNIFIED_SETTINGS.terminalEditorMultiplexer,
+                  })
+                }
+              />
+            ) : null
+          }
+          control={
+            <Select
+              value={settings.terminalEditorMultiplexer}
+              onValueChange={(value) => {
+                if (value === "none" || value === "zellij" || value === "tmux") {
+                  updateSettings({ terminalEditorMultiplexer: value });
+                }
+              }}
+            >
+              <SelectTrigger
+                size="sm"
+                className="w-full sm:w-40"
+                aria-label={gt`Run terminal editors inside`}
+              >
+                <SelectValue>
+                  {settings.terminalEditorMultiplexer === "none"
+                    ? gt({ context: "no terminal multiplexer" })`None`
+                    : settings.terminalEditorMultiplexer}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectPopup align="end" alignItemWithTrigger={false}>
+                <SelectItem hideIndicator value="none">
+                  {gt({ context: "no terminal multiplexer" })`None`}
+                </SelectItem>
+                <SelectItem hideIndicator value="zellij">
+                  zellij
+                </SelectItem>
+                <SelectItem hideIndicator value="tmux">
+                  tmux
+                </SelectItem>
+              </SelectPopup>
+            </Select>
           }
         />
       </SettingsSection>

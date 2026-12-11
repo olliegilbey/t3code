@@ -4,6 +4,7 @@ import {
   EditorId,
   EnvironmentAuthorizationError,
   EnvironmentId,
+  isTerminalEditor,
 } from "@t3tools/contracts";
 import {
   mapAtomCommandResult,
@@ -18,6 +19,12 @@ import { AsyncResult } from "effect/reactivity";
 import { msg } from "gt-react";
 import { getLocalStorageItem, setLocalStorageItem, useLocalStorage } from "./hooks/useLocalStorage";
 import { m } from "./i18n/messages";
+import {
+  openRemoteEditor,
+  useRemoteCapableEditors,
+  useRemoteOpenState,
+  useTerminalEditorMultiplexer,
+} from "./remoteOpen";
 import { shellEnvironment } from "./state/shell";
 import { useAtomCommand } from "./state/use-atom-command";
 import { readEnvironmentScope } from "./state/session";
@@ -91,6 +98,9 @@ export function useOpenInPreferredEditor(
   const openInEditor = useAtomCommand(shellEnvironment.openInEditor, {
     reportFailure: false,
   });
+  const remote = useRemoteOpenState(environmentId);
+  const viewerEditors = useRemoteCapableEditors();
+  const multiplexer = useTerminalEditorMultiplexer();
   type OpenInEditorError = AtomCommandFailure<Awaited<ReturnType<typeof openInEditor>>>;
 
   return async (
@@ -110,6 +120,38 @@ export function useOpenInPreferredEditor(
         Cause.fail(
           new PreferredEditorEnvironmentRequiredError({
             targetPath,
+          }),
+        ),
+      );
+    }
+    const uri = /^file:\/\//iu.test(targetPath) ? parseFileUrlHref(targetPath) : null;
+    if (remote.mode === "remote-links") {
+      const editor = resolveAndPersistPreferredEditor(viewerEditors);
+      const absolutePath = uri
+        ? safeDecodeURIComponent(uri.path)
+        : options?.exactPath
+          ? targetPath
+          : splitFilePathPosition(targetPath).path;
+      if (
+        editor !== null &&
+        (await openRemoteEditor({
+          editor,
+          host: remote.host,
+          absolutePath,
+          isFile: true,
+          ...(multiplexer === undefined ? {} : { multiplexer }),
+        }))
+      ) {
+        return AsyncResult.success(editor);
+      }
+    }
+    if (remote.mode !== "local-exec") {
+      return AsyncResult.failure(
+        Cause.fail(
+          new PreferredEditorUnavailableError({
+            environmentId,
+            targetPath,
+            availableEditorIds: remote.mode === "remote-links" ? viewerEditors : [],
           }),
         ),
       );
@@ -136,7 +178,6 @@ export function useOpenInPreferredEditor(
         ),
       );
     }
-    const uri = /^file:\/\//iu.test(targetPath) ? parseFileUrlHref(targetPath) : null;
     const { line, column } = uri ? splitFilePathPosition("", uri.hash) : {};
     const result = await openInEditor({
       environmentId,
@@ -145,6 +186,7 @@ export function useOpenInPreferredEditor(
         ...(uri ? { position: { line, column } } : options?.exactPath ? { position: {} } : {}),
         editor,
         ...(projectRoot ? { projectRoot } : {}),
+        ...(multiplexer && isTerminalEditor(editor) ? { multiplexer } : {}),
       },
     });
     return mapAtomCommandResult(result, () => editor);

@@ -1,5 +1,5 @@
 import { EnvironmentId } from "@t3tools/contracts";
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 
 import { useFileContextMenu } from "./fileContextMenu";
 import type { RemoteOpenResolution } from "./remoteOpen";
@@ -7,7 +7,7 @@ import type { RemoteOpenResolution } from "./remoteOpen";
 const state = vi.hoisted(() => ({
   remoteOpen: { state: { mode: "local-exec" }, isResolved: true } as RemoteOpenResolution,
   openInEditor: vi.fn(async () => ({ _tag: "Success" })),
-  openRemoteEditorUrl: vi.fn(async (_url: string) => true),
+  openExternal: vi.fn(async (_url: string) => true),
 }));
 
 vi.mock("@effect/atom-react", () => ({
@@ -32,7 +32,7 @@ vi.mock(import("./remoteOpen"), async (original) => ({
   ...(await original()),
   useRemoteOpenResolution: () => state.remoteOpen,
   useRemoteCapableEditors: () => ["vscode"],
-  openRemoteEditorUrl: state.openRemoteEditorUrl,
+  useTerminalEditorMultiplexer: () => undefined,
 }));
 
 const BASE_TARGET = {
@@ -57,12 +57,16 @@ describe("useFileContextMenu", () => {
   });
 
   it("opens files over SSH remote links instead of on the server host", async () => {
+    vi.stubGlobal("window", { desktopBridge: { openExternal: state.openExternal } });
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
     state.remoteOpen = {
       state: { mode: "remote-links", host: { kind: "ssh-alias", host: "box", username: "me" } },
       isResolved: true,
     };
     state.openInEditor.mockClear();
-    state.openRemoteEditorUrl.mockClear();
+    state.openExternal.mockClear();
     const menu = useFileContextMenu(BASE_TARGET.environmentId);
 
     expect(menu.buildItems(BASE_TARGET)).toEqual([
@@ -76,7 +80,7 @@ describe("useFileContextMenu", () => {
     await menu.activate("editor:vscode", BASE_TARGET);
     await menu.activate("editor:vscode", { ...BASE_TARGET, filePath: "src", isDirectory: true });
     expect(state.openInEditor).not.toHaveBeenCalled();
-    expect(state.openRemoteEditorUrl.mock.calls).toEqual([
+    expect(state.openExternal.mock.calls).toEqual([
       ["vscode://vscode-remote/ssh-remote+me%40box/workspace/project/src/index.ts:1:1"],
       ["vscode://vscode-remote/ssh-remote+me%40box/workspace/project/src?windowId=_blank"],
     ]);

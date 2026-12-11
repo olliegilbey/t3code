@@ -1,9 +1,9 @@
 import { ThreadDetailsControl } from "./ThreadDetailsControl";
 import {
   AuthOrchestrationOperateScope,
-  buildRemoteOpenUrl,
   EditorId,
   type EnvironmentId,
+  isTerminalEditor,
   type ResolvedKeybindingsConfig,
 } from "@t3tools/contracts";
 import { T, useGT, useMessages, Var } from "gt-react";
@@ -16,10 +16,11 @@ import { usePreferredEditor } from "../../editorPreferences";
 import { editorLabelForPlatform } from "../../editorLabels";
 import type { MessageResolver } from "../../i18n/messages";
 import {
-  openRemoteEditorUrl,
+  openRemoteEditor,
   useRemoteCapableEditors,
   useRemoteOpenHint,
   useRemoteOpenState,
+  useTerminalEditorMultiplexer,
 } from "../../remoteOpen";
 import { useEnvironment } from "../../state/environments";
 import { ChevronDownIcon, SquareArrowOutUpRightIcon } from "lucide-react";
@@ -108,6 +109,7 @@ export const OpenInPicker = memo(function OpenInPicker({
   const [menuOpen, setMenuOpen] = useComposerMenuState(isHostEditorDenied);
   const remoteCapableEditors = useRemoteCapableEditors();
   const [remoteHintSeen, markRemoteHintSeen] = useRemoteOpenHint();
+  const multiplexer = useTerminalEditorMultiplexer();
   const environmentLabel = useEnvironment(environmentId)?.label ?? null;
   // Remote editors run on the viewing machine; only desktop can probe that PATH.
   const effectiveEditors = remote.mode === "local-exec" ? availableEditors : remoteCapableEditors;
@@ -121,16 +123,15 @@ export const OpenInPicker = memo(function OpenInPicker({
     if (!editor || isEditorUnavailable(editor)) return false;
     if (remote.mode === "remote-unavailable") return false;
     if (remote.mode === "remote-links") {
-      const url = buildRemoteOpenUrl({
-        editor,
-        ...remote.host,
-        absolutePath: openInCwd,
-        isFile: openInCwdIsFile,
-      });
-      if (url === undefined) return false;
       // Only record hint-seen/preferred when the shell actually accepted
       // the URL (an older desktop build can refuse the editor scheme).
-      const opened = await openRemoteEditorUrl(url);
+      const opened = await openRemoteEditor({
+        editor,
+        host: remote.host,
+        absolutePath: openInCwd,
+        isFile: openInCwdIsFile,
+        ...(multiplexer === undefined ? {} : { multiplexer }),
+      });
       if (!opened) return false;
       markRemoteHintSeen();
       setPreferredEditor(editor);
@@ -144,6 +145,7 @@ export const OpenInPicker = memo(function OpenInPicker({
         editor,
         position: {},
         ...(fileManagerAction === "reveal" && editor === "file-manager" ? { reveal: true } : {}),
+        ...(multiplexer && isTerminalEditor(editor) ? { multiplexer } : {}),
       },
     });
     setPreferredEditor(editor);

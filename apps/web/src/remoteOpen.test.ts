@@ -6,9 +6,9 @@ import {
 } from "@t3tools/client-runtime/connection";
 import { buildRemoteOpenUrl, EnvironmentId } from "@t3tools/contracts";
 import * as Option from "effect/Option";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, onTestFinished, vi } from "vite-plus/test";
 
-import { remoteFallbackEditors, resolveRemoteOpenState } from "./remoteOpen";
+import { openRemoteEditor, remoteFallbackEditors, resolveRemoteOpenState } from "./remoteOpen";
 
 const environmentId = EnvironmentId.make("environment-1");
 
@@ -141,6 +141,46 @@ describe("remoteFallbackEditors", () => {
         maxTouchPoints: 0,
       }),
     ).toEqual(["vscode"]);
+  });
+});
+
+describe("openRemoteEditor", () => {
+  const host = { kind: "ssh-alias", host: "devbox", username: "ollie" } as const;
+
+  it("opens Neovim through the desktop bridge and other editors through their URL", async () => {
+    const openRemoteTerminalEditor = vi.fn().mockResolvedValue(true);
+    const openExternal = vi.fn().mockResolvedValue(true);
+    vi.stubGlobal("window", { desktopBridge: { openRemoteTerminalEditor, openExternal } });
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
+
+    const target = { host, absolutePath: "/w/repo", multiplexer: "zellij" } as const;
+    expect(await openRemoteEditor({ editor: "neovim", ...target })).toBe(true);
+    expect(openRemoteTerminalEditor).toHaveBeenCalledExactlyOnceWith({
+      editor: "neovim",
+      host: "devbox",
+      username: "ollie",
+      absolutePath: "/w/repo",
+      multiplexer: "zellij",
+    });
+    expect(openExternal).not.toHaveBeenCalled();
+
+    expect(await openRemoteEditor({ editor: "vscode", ...target })).toBe(true);
+    expect(openExternal).toHaveBeenCalledExactlyOnceWith(
+      buildRemoteOpenUrl({ editor: "vscode", ...host, absolutePath: "/w/repo" }),
+    );
+  });
+
+  it.each([
+    ["no desktop bridge", {}],
+    ["a desktop build without the method", { desktopBridge: { openExternal: vi.fn() } }],
+  ])("reports Neovim unopened with %s", async (_name, page) => {
+    vi.stubGlobal("window", page);
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
+    expect(await openRemoteEditor({ editor: "neovim", host, absolutePath: "/w/repo" })).toBe(false);
   });
 });
 

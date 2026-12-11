@@ -4,10 +4,13 @@ import {
   type ConnectionTarget,
 } from "@t3tools/client-runtime/connection";
 import {
+  buildRemoteOpenUrl,
+  isTerminalEditor,
   REMOTE_CAPABLE_EDITOR_IDS,
   type EditorId,
   type EnvironmentId,
   type RemoteOpenTarget,
+  type TerminalMultiplexer,
 } from "@t3tools/contracts";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
@@ -18,6 +21,7 @@ import { browserClientOs, type BrowserIdentity } from "~/connection/clientMetada
 import { isDesktopLocalConnectionTarget } from "~/connection/desktopLocal";
 import { isLoopbackHostname } from "~/environments/primary/target";
 import { useLocalStorage } from "~/hooks/useLocalStorage";
+import { useClientSettings } from "~/hooks/useSettings";
 import { environmentPresentations } from "~/state/presentation";
 import { hostEnvironmentIdAtom } from "~/state/primaryEnvironment";
 
@@ -198,6 +202,44 @@ export async function openRemoteEditorUrl(url: string): Promise<boolean> {
   }
   window.location.assign(url);
   return true;
+}
+
+/** Opens `editor` on the remote host from the viewing machine. False when nothing accepted it. */
+export async function openRemoteEditor(input: {
+  readonly editor: EditorId;
+  readonly host: RemoteOpenHost;
+  readonly absolutePath: string;
+  readonly isFile?: boolean;
+  readonly multiplexer?: TerminalMultiplexer;
+}): Promise<boolean> {
+  const { editor, host, absolutePath, isFile, multiplexer } = input;
+  if (isTerminalEditor(editor)) {
+    try {
+      const opened = await window.desktopBridge?.openRemoteTerminalEditor?.({
+        editor,
+        host: host.host,
+        ...(host.username === undefined ? {} : { username: host.username }),
+        absolutePath,
+        ...(multiplexer === undefined ? {} : { multiplexer }),
+      });
+      return opened === true;
+    } catch {
+      return false;
+    }
+  }
+  const url = buildRemoteOpenUrl({
+    editor,
+    ...host,
+    absolutePath,
+    ...(isFile === undefined ? {} : { isFile }),
+  });
+  return url === undefined ? false : openRemoteEditorUrl(url);
+}
+
+/** The multiplexer setting as launch input: undefined when the setting is "none". */
+export function useTerminalEditorMultiplexer(): TerminalMultiplexer | undefined {
+  const setting = useClientSettings((settings) => settings.terminalEditorMultiplexer);
+  return setting === "none" ? undefined : setting;
 }
 
 const REMOTE_OPEN_HINT_KEY = "t3code:remote-open-hint-seen";
