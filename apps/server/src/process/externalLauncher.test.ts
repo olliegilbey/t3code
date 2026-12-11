@@ -1127,8 +1127,13 @@ it.effect.skipIf(windowsHost)(
       yield* writeKiroScripts([nvim, ghostty, zellij]);
       yield* fs.makeDirectory(project);
       const file = path.join(project, "src/index.ts");
-      const launch = (PATH: string, input: Omit<ExternalLauncher.LaunchEditorInput, "editor">) => {
+      const launch = (
+        PATH: string,
+        input: Omit<ExternalLauncher.LaunchEditorInput, "editor">,
+        extraEnv: Record<string, string> = {},
+      ) => {
         const spawned: ChildProcess.StandardCommand[] = [];
+        const env = { PATH, DISPLAY: ":0", ...extraEnv };
         return Effect.gen(function* () {
           const launcher = yield* ExternalLauncher.ExternalLauncher;
           yield* launcher.launchEditor({ ...input, editor: "neovim" });
@@ -1139,12 +1144,12 @@ it.effect.skipIf(windowsHost)(
           Effect.provide(
             layerTest({
               platform: "linux",
-              env: { PATH, DISPLAY: ":0" },
+              env,
               onSpawn: (command) => void spawned.push(command),
               spawnResult: ghosttyVersion("1.4.0"),
             }),
           ),
-          Effect.provideService(HostProcess.Environment, { PATH, DISPLAY: ":0" }),
+          Effect.provideService(HostProcess.Environment, env),
         );
       };
       const window = (PATH: string, ...command: string[]) => [
@@ -1176,6 +1181,15 @@ it.effect.skipIf(windowsHost)(
       );
       assert.deepEqual(
         yield* launch(bin, { cwd: project, multiplexer: "zellij" }),
+        window(bin, nvim, "."),
+      );
+      // A session that outlives an AppImage server must not keep its temporary mount on PATH.
+      assert.deepEqual(
+        yield* launch(
+          `/tmp/.mount_x/usr/bin:${bin}`,
+          { cwd: project },
+          { APPDIR: "/tmp/.mount_x" },
+        ),
         window(bin, nvim, "."),
       );
     }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),

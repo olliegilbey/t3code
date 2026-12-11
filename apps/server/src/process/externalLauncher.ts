@@ -131,6 +131,7 @@ const CommandLookupEnvConfig = Config.all({
   ProgramW6432: Config.String("ProgramW6432").pipe(Config.option),
   XDG_DATA_HOME: Config.String("XDG_DATA_HOME").pipe(Config.option),
   "ProgramFiles(x86)": Config.String("ProgramFiles(x86)").pipe(Config.option),
+  APPDIR: Config.String("APPDIR").pipe(Config.option),
 }).pipe(Config.map(compactEnv));
 
 const readBrowserLaunchEnv = BrowserLaunchEnvConfig.pipe(Effect.orElseSucceed(() => ({})));
@@ -625,7 +626,7 @@ const resolveTerminalEditorLaunch = Effect.fn("externalLauncher.resolveTerminalE
       target,
       ...terminal.value.window({
         workingDirectory,
-        command: withEnv({ PATH: env.PATH }, windowCommand),
+        command: withEnv({ PATH: stripAppImageRuntimeEnv(env).PATH }, windowCommand),
       }),
     };
   },
