@@ -945,6 +945,12 @@ const SETTINGS_SEARCH_ITEMS = [
     ],
   },
   {
+    id: "terminal-editor-multiplexer",
+    title: msg("Run terminal editors inside"),
+    to: "/settings/general",
+    searchTerms: [msg("neovim nvim zellij tmux multiplexer session terminal editor reattach")],
+  },
+  {
     id: "response-streaming",
     title: msg("Response streaming"),
     to: "/settings/threads",

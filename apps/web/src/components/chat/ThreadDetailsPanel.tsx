@@ -251,6 +251,10 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
                 props.keybindings,
                 "editor.openFavorite",
               )}
+              openTerminalEditorShortcutLabel={shortcutLabelForCommand(
+                props.keybindings,
+                "editor.openTerminalEditor",
+              )}
               environmentId={props.environmentId}
               availableEditors={props.availableEditors}
               openInCwd={props.gitCwd}

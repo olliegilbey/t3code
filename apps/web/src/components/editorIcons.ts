@@ -10,6 +10,7 @@ import {
   FinderIcon,
   type Icon,
   KiroIcon,
+  NeovimIcon,
   TraeIcon,
   VisualStudioCode,
   VisualStudioCodeInsiders,
@@ -37,9 +38,14 @@ export interface EditorIconOption {
   readonly kind: "brand" | "generic";
 }
 
-/** Editor logos in picker order. */
+/** Editor logos in picker order. The default favorite follows `EDITORS` order instead. */
 export function editorIconOptions(platform: string): ReadonlyArray<EditorIconOption> {
   return [
+    {
+      Icon: NeovimIcon,
+      value: "neovim",
+      kind: "brand",
+    },
     {
       Icon: CursorIcon,
       value: "cursor",
