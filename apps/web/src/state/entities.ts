@@ -24,7 +24,13 @@ import {
   parseThreadKey,
   threadKey,
 } from "@t3tools/client-runtime/state/entities";
-import type { EnvironmentId, NodeId, ThreadId, TurnItemId } from "@t3tools/contracts/baseSchemas";
+import type {
+  EnvironmentId,
+  NodeId,
+  RunId,
+  ThreadId,
+  TurnItemId,
+} from "@t3tools/contracts/baseSchemas";
 import type { ScopedProjectRef, ScopedThreadRef } from "@t3tools/contracts/environment";
 import type { ThreadIssueLink } from "@t3tools/contracts/issue";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
@@ -52,6 +58,7 @@ import {
   hasSettledDelegatedChild,
 } from "@t3tools/client-runtime/state/thread-subagents";
 import { quietThreadShellList, threadFamilyRead } from "@t3tools/client-runtime/state/threads";
+import { runServedClaudeModel } from "@t3tools/client-runtime/state/thread-execution";
 
 const EMPTY_THREAD_REFS: ReadonlyArray<ScopedThreadRef> = Object.freeze([]);
 const EMPTY_VISIBLE_TURN_ITEMS: ReadonlyArray<OrchestrationV2ProjectedTurnItem> = Object.freeze([]);
@@ -373,6 +380,14 @@ export function useThreadNodes(ref: ScopedThreadRef | null): ThreadStructure["no
   return useAtomValue(
     ref === null ? EMPTY_THREAD_PROJECTION_ATOM : environmentThreadDetails.quietThreadAtom(ref),
     selectThreadNodes,
+  );
+}
+
+/** Selects a string, so the row re-renders only when the reported model changes. */
+export function useRunServedClaudeModel(ref: ScopedThreadRef | null, runId: RunId): string | null {
+  return useAtomValue(
+    ref === null ? EMPTY_THREAD_PROJECTION_ATOM : environmentThreadDetails.quietThreadAtom(ref),
+    (detail) => (detail === null ? null : runServedClaudeModel(detail.projection, runId)),
   );
 }
 
