@@ -20,6 +20,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { v2Projection } from "./orchestrationV2TestFixtures.ts";
 import {
   canResumeThread,
+  claudeModelReroute,
   deriveLatestThreadRun,
   deriveResumableRunId,
   deriveThreadActivityRun,
@@ -480,5 +481,56 @@ describe("isBackgroundWorkStopPending", () => {
     expect(isBackgroundWorkStopPending(accepted, "env:thread", [{ taskId: "next" }], false)).toBe(
       false,
     );
+  });
+});
+
+describe("claudeModelReroute", () => {
+  const models = [
+    { slug: "claude-opus-4-6", aliases: ["opus"] },
+    { slug: "claude-sonnet-4-5", aliases: ["sonnet"] },
+    { slug: "opusplan" },
+  ];
+
+  it.each([
+    { name: "the same model", requested: "claude-opus-4-6", served: "claude-opus-4-6" },
+    {
+      name: "a context window suffix",
+      requested: "claude-opus-4-6[1m]",
+      served: "claude-opus-4-6",
+    },
+    { name: "a dated snapshot", requested: "claude-opus-4-6", served: "claude-opus-4-6-20260101" },
+    { name: "a family alias", requested: "opus", served: "claude-opus-4-6" },
+    {
+      name: "a Bedrock id",
+      requested: "claude-opus-4-6",
+      served: "us.anthropic.claude-opus-4-6-20260101-v1:0",
+    },
+    { name: "a Vertex id", requested: "claude-opus-4-6", served: "claude-opus-4-6@20260101" },
+    { name: "an alias the list cannot resolve", requested: "default", served: "claude-opus-4-6" },
+  ])("ignores $name", ({ requested, served }) => {
+    expect(claudeModelReroute(requested, served, models)).toBeNull();
+  });
+
+  it.each([
+    {
+      name: "a fallback to another model",
+      requested: "claude-opus-4-6",
+      served: "claude-sonnet-4-5-20250929",
+      reroute: { requested: "claude-opus-4-6", served: "claude-sonnet-4-5" },
+    },
+    {
+      name: "a routing alias serving a listed model",
+      requested: "opusplan",
+      served: "claude-sonnet-4-5",
+      reroute: { requested: "opusplan", served: "claude-sonnet-4-5" },
+    },
+    {
+      name: "an unlisted model",
+      requested: "claude-fable-5-2",
+      served: "claude-haiku-9",
+      reroute: { requested: "claude-fable-5-2", served: "claude-haiku-9" },
+    },
+  ])("reports $name", ({ requested, served, reroute }) => {
+    expect(claudeModelReroute(requested, served, models)).toEqual(reroute);
   });
 });
