@@ -332,6 +332,71 @@ export function deriveReportedModelSelection(projection: ThreadStructure): Model
   return providerThread?.nativeMetadata?.modelSelection ?? null;
 }
 
+/** The model Claude reported serving a run's latest attempt, on the instance the run asked. */
+export function runServedClaudeModel(
+  projection: Pick<ThreadStructure, "runs" | "providerTurns" | "providerThreads">,
+  runId: RunId,
+): string | null {
+  const run = projection.runs.find((candidate) => candidate.id === runId);
+  if (!run) return null;
+  const turn = latestProviderTurnForAttempt(projection.providerTurns, run.activeAttemptId);
+  if (!turn?.model) return null;
+  const providerThread = projection.providerThreads.find(
+    (candidate) => candidate.id === turn.providerThreadId,
+  );
+  return providerThread?.driver === "claudeAgent" &&
+    providerThread.providerInstanceId === run.modelSelection.instanceId
+    ? turn.model
+    : null;
+}
+
+// Drops what names one model several ways: `[1m]`, Bedrock's `us.anthropic.` and `-v1:0`,
+// Vertex's `@date`, and the dated snapshot suffix.
+function claudeModelKey(model: string): string {
+  return model
+    .trim()
+    .toLowerCase()
+    .replace(/\[[^\]]*\]$/, "")
+    .replace(/^(?:[a-z-]+\.)?anthropic\./, "")
+    .replace(/@[^@]*$/, "")
+    .replace(/-v\d+(?::\d+)?$/, "")
+    .replace(/-\d{8}$/, "");
+}
+
+function findClaudeModel<Model extends Pick<ServerProviderModel, "slug" | "aliases">>(
+  models: ReadonlyArray<Model>,
+  key: string,
+): Model | undefined {
+  return models.find(
+    (model) =>
+      claudeModelKey(model.slug) === key ||
+      model.aliases?.some((alias) => claudeModelKey(alias) === key) === true,
+  );
+}
+
+/**
+ * The requested and served models when Claude ran a different one, such as a rate-limit fallback.
+ * A requested alias the provider's model list cannot resolve, such as `default`, is skipped.
+ */
+export function claudeModelReroute(
+  requested: string,
+  served: string,
+  models: ReadonlyArray<Pick<ServerProviderModel, "slug" | "aliases">>,
+): { readonly requested: string; readonly served: string } | null {
+  const requestedKey = claudeModelKey(requested);
+  const servedKey = claudeModelKey(served);
+  const requestedModel = findClaudeModel(models, requestedKey);
+  if (!requestedModel && !requestedKey.startsWith("claude-")) return null;
+  const servedModel = findClaudeModel(models, servedKey);
+  const requestedCanonical = requestedModel ? claudeModelKey(requestedModel.slug) : requestedKey;
+  const servedCanonical = servedModel ? claudeModelKey(servedModel.slug) : servedKey;
+  if (requestedCanonical === servedCanonical) return null;
+  return {
+    requested: requestedModel?.slug ?? requested,
+    served: servedModel?.slug ?? served,
+  };
+}
+
 export const REASONING_EFFORT_OPTION_IDS: ReadonlyArray<string> = [
   "reasoningEffort",
   "effort",
