@@ -27,6 +27,7 @@ import type {
   OrchestrationV2RemoteTaskChild,
   OrchestrationV2ThreadShell,
   NodeId,
+  RunId,
   ThreadId,
   TurnItemId,
 } from "@t3tools/contracts";
@@ -44,6 +45,7 @@ import { environmentThreadDetails, environmentThreadShells, threadFamilies } fro
 import { waitForAtomValue } from "./waitForAtomValue";
 import { translatableError } from "@t3tools/client-runtime/errors";
 import { quietThreadShellList } from "@t3tools/client-runtime/state/threads";
+import { runServedClaudeModel } from "@t3tools/client-runtime/state/thread-execution";
 
 const EMPTY_THREAD_REFS: ReadonlyArray<ScopedThreadRef> = Object.freeze([]);
 const EMPTY_VISIBLE_TURN_ITEMS: ReadonlyArray<OrchestrationV2ProjectedTurnItem> = Object.freeze([]);
@@ -210,6 +212,14 @@ export function useQuietThreadProjection(
 ): EnvironmentThreadStructure | null {
   return useAtomValue(
     ref === null ? EMPTY_THREAD_PROJECTION_ATOM : environmentThreadDetails.quietThreadAtom(ref),
+  );
+}
+
+/** Selects a string, so the row re-renders only when the reported model changes. */
+export function useRunServedClaudeModel(ref: ScopedThreadRef | null, runId: RunId): string | null {
+  return useAtomValue(
+    ref === null ? EMPTY_THREAD_PROJECTION_ATOM : environmentThreadDetails.quietThreadAtom(ref),
+    (detail) => (detail === null ? null : runServedClaudeModel(detail.projection, runId)),
   );
 }
 

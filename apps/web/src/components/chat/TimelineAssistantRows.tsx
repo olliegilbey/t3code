@@ -6,8 +6,16 @@ import {
   readAloudHighlightRoot,
 } from "../../speech/readAloudHighlight";
 import { shouldPreserveAssistantLineBreaks } from "@t3tools/shared/assistantInsights";
-import { MessageId, type TurnItemId } from "@t3tools/contracts";
+import {
+  MessageId,
+  type EnvironmentId,
+  type ModelSelection,
+  type RunId,
+  type TurnItemId,
+} from "@t3tools/contracts";
 import { canForkProjectedAssistantItem } from "@t3tools/client-runtime/state/thread-workflows";
+import { claudeModelReroute } from "@t3tools/client-runtime/state/thread-execution";
+import { useAtomValue } from "@effect/atom-react";
 import {
   agentDelegateWorktrees,
   agentWorkingDirectories,
@@ -23,7 +31,13 @@ import { Button } from "../ui/button";
 import { ProposedPlanCard } from "./ProposedPlanCard";
 import { HtmlRenderFrame } from "./HtmlRenderFrame";
 import { McpAppFrame } from "./McpAppFrame";
-import { readResponseSubagents, useAssistantMessageText } from "../../state/entities";
+import {
+  readResponseSubagents,
+  useAssistantMessageText,
+  useRunServedClaudeModel,
+} from "../../state/entities";
+import { serverEnvironment } from "../../state/server";
+import { Badge } from "../ui/badge";
 import { MessageCopyButton } from "./MessageCopyButton";
 import { AssistantCitationSource } from "./AssistantCitationSource";
 import { resolveAssistantMessageCopyState } from "./MessagesTimeline.logic";
@@ -110,6 +124,9 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
             />
           </AssistantCitationSource>
         </div>
+        {(row.showAssistantMeta || row.assistantMetaBelow) && row.message.runId ? (
+          <ModelRerouteChip runId={row.message.runId} />
+        ) : null}
         {!row.showAssistantMeta &&
         !row.assistantMetaBelow &&
         row.projectedItem?.item.status === "interrupted" ? (
@@ -362,6 +379,53 @@ function AssistantReplyButton({ message, itemId }: { message: ChatMessage; itemI
     >
       <ReplyIcon className="size-3" />
     </SharedTooltipTrigger>
+  );
+}
+
+/** Flags a turn Claude served with a model other than the one asked for. */
+function ModelRerouteChip({ runId }: { runId: RunId }) {
+  const ctx = use(TimelineRowCtx);
+  const served = useRunServedClaudeModel(ctx.threadRef, runId);
+  const requested = ctx.runs.find((run) => run.id === runId)?.modelSelection;
+  if (served === null || !requested || !ctx.threadRef) return null;
+  return (
+    <ModelRerouteBadge
+      environmentId={ctx.threadRef.environmentId}
+      requested={requested}
+      served={served}
+    />
+  );
+}
+
+function ModelRerouteBadge({
+  environmentId,
+  requested,
+  served,
+}: {
+  environmentId: EnvironmentId;
+  requested: ModelSelection;
+  served: string;
+}) {
+  const gt = useGT();
+  const models = useAtomValue(
+    serverEnvironment.providersValueAtom(environmentId),
+    (providers) =>
+      providers?.find((provider) => provider.instanceId === requested.instanceId)?.models,
+  );
+  const reroute = claudeModelReroute(requested.model, served, models ?? []);
+  if (reroute === null) return null;
+  const nameOf = (slug: string) => models?.find((model) => model.slug === slug)?.name ?? slug;
+  const servedName = nameOf(reroute.served);
+  const requestedName = nameOf(reroute.requested);
+  return (
+    <div className="mt-1.5 flex">
+      <SharedTooltipTrigger
+        render={<Badge variant="warning" />}
+        label={gt`You asked for ${{ requestedName }}; the API reported ${{ servedName }}.`}
+      >
+        {gt`Served by ${{ servedName }}`}
+      </SharedTooltipTrigger>
+    </div>
   );
 }
 
