@@ -10782,6 +10782,8 @@
   "2eb5dc55455e0d27": "(respuesta vacía)",
   "afe99176d9110617": "Bifurcar desde esta respuesta",
   "11fc20f20336b19a": "Responder a esta respuesta",
+  "4a768a16d193e140": ["Pediste ", ["requestedName"], "; la API informó ", ["servedName"], "."],
+  "90ac2a05b6ef037c": ["Servido por ", ["servedName"]],
   "f6958f38dc87c712": "Bifurcar desde esta respuesta",
   "72f8e14b1246d224": "Responder a esta respuesta",
   "b4d65967585aebbc": ["Ir al mensaje: ", ["text"]],

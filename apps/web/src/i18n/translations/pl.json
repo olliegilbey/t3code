@@ -11718,6 +11718,8 @@
   "2eb5dc55455e0d27": "(pusta odpowiedź)",
   "afe99176d9110617": "Forkuj z tej odpowiedzi",
   "11fc20f20336b19a": "Odpowiedz na tę odpowiedź",
+  "4a768a16d193e140": ["Wybrano ", ["requestedName"], "; API zgłosiło ", ["servedName"], "."],
+  "90ac2a05b6ef037c": ["Obsłużył ", ["servedName"]],
   "f6958f38dc87c712": "Forkuj z tej odpowiedzi",
   "72f8e14b1246d224": "Odpowiedz na tę odpowiedź",
   "b4d65967585aebbc": ["Przejdź do wiadomości: ", ["text"]],
