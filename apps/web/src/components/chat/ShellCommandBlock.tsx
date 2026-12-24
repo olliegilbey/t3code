@@ -11,6 +11,7 @@ import { cn } from "../../lib/utils";
 import { RenderErrorBoundary } from "../RenderErrorBoundary";
 import { InlineButton } from "../ui/button";
 import { HighlightedTokens } from "./HighlightedTokens";
+import { WorkEntryPreviewCtx } from "./WorkEntryPreview";
 
 const WORD_CLASS_NAME = "[overflow-wrap:anywhere]";
 
@@ -56,6 +57,7 @@ function CollapsibleCommand({ code }: { code: string }) {
   const plain = <PlainWords code={code} />;
   const gt = useGT();
   const id = useId();
+  const inPreview = use(WorkEntryPreviewCtx);
   const [expanded, setExpanded] = useState(false);
   const [clipped, setClipped] = useState(false);
   const measure = (box: HTMLDivElement | null) => {
@@ -71,7 +73,7 @@ function CollapsibleCommand({ code }: { code: string }) {
         ref={measure}
         className={cn(
           "font-mono whitespace-pre-wrap wrap-anywhere text-foreground/85",
-          !expanded && "line-clamp-4",
+          !expanded && !inPreview && "line-clamp-4",
         )}
       >
         <RenderErrorBoundary fallback={plain} resetKeys={[code]}>
