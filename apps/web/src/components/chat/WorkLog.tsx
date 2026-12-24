@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import { cn } from "../../lib/utils";
+import { WorkEntryPreviewCtx } from "./WorkEntryPreview";
 
 const GroupedRows = createContext(false);
 
@@ -182,6 +183,7 @@ export function WorkLogDetails({
 }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const atLiveEdgeRef = useRef(true);
+  const inPreview = use(WorkEntryPreviewCtx);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- pins the scroller's scrollTop to the bottom after each commit while following live output
   useLayoutEffect(() => {
     const scroller = scrollerRef.current;
@@ -205,6 +207,7 @@ export function WorkLogDetails({
             : kind === "compact-panel"
               ? "ms-1 my-0.5"
               : "ms-1 mt-1",
+        inPreview && "max-h-none",
       )}
       onClick={(event) => event.stopPropagation()}
       onPointerDown={(event) => event.stopPropagation()}
