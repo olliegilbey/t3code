@@ -70,6 +70,7 @@ import {
 } from "./TimelineWorkEntryRow.logic";
 import { formatWorkingTimerNow } from "./TimelineWorkGroupRows.logic";
 import { useMcpServerIcon } from "./McpServerIconsContext";
+import { WorkEntryPreview } from "./WorkEntryPreview";
 import { useTerminalMode } from "../../terminalMode";
 
 export const WorkGroupSection = memo(function WorkGroupSection({
@@ -727,7 +728,7 @@ export function LiveWorkEntryTimelineRow({
       ? sliceThoughtPreviewSource(row.entry.detail ?? label)
       : null;
 
-  return (
+  const activity = (
     <button
       type="button"
       className={cn(
@@ -801,6 +802,21 @@ export function LiveWorkEntryTimelineRow({
         active={row.active}
       />
     </button>
+  );
+  return (
+    <WorkEntryPreview
+      entryId={row.entry.id}
+      enabled={row.entry.itemType !== "reasoning" || Boolean(row.entry.detail?.trim())}
+      preview={
+        <SimpleWorkEntryRow
+          key={row.entry.id}
+          workEntry={row.entry}
+          workspaceRoot={ctx.workspaceRoot}
+        />
+      }
+    >
+      {activity}
+    </WorkEntryPreview>
   );
 }
 
