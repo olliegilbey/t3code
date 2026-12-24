@@ -194,12 +194,10 @@ const make = Effect.gen(function* () {
 
   const restore = Effect.gen(function* () {
     // Recovery must work even when the settings file has become unwritable.
-    if (current) {
+    if (current ?? hotfix.current()) {
       current = undefined;
-      yield* FiberHandle.clear(watcher);
-      yield* reload;
-    } else if (hotfix.current()) {
       yield* hotfix.dismiss;
+      yield* FiberHandle.clear(watcher);
       yield* reload;
     }
     const saved = yield* settings.setCustomFrontend(null).pipe(Effect.isSuccess);

@@ -59,7 +59,13 @@ it.effect("serves a hotfix while its folder holds one, reloading as it comes and
       yield* fs.rename(staged, hotfix);
       yield* Queue.take(reloads);
 
-      // The crash screen offers this, so a broken hotfix always has a way out.
+      // The crash screen offers this. One press reaches the bundled UI, past a custom frontend too.
+      const custom = path.join(root, "custom");
+      yield* stage("custom");
+      yield* fs.rename(staged, custom);
+      yield* frontend.choose({ directory: custom }, () => Effect.succeed(true));
+      yield* Queue.take(reloads);
+      assert.deepEqual(frontend.current(), { assetDirectory: custom });
       yield* frontend.restore;
       assert.strictEqual(yield* Queue.take(reloads), "forceReload");
       assert.isUndefined(frontend.current());
