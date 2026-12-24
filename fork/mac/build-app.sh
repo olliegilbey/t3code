@@ -90,10 +90,11 @@ build() {
   [ "$(defaults read "$plist" CFBundleShortVersionString)" = "$version" ]
   [ "$(defaults read "$plist" CFBundleIdentifier)" = "$APP_ID" ]
   # Its own profile lets it run while the official app does. It skips updates, which would bring
-  # the official build. macOS sets these for every launch through Finder, the Dock or `open`.
+  # the official build. t3-swap puts a newer UI for this version in the hotfix folder. macOS sets
+  # these for every launch through Finder, the Dock or `open`.
   plutil -replace CFBundleDisplayName -string "$APP_NAME" "$plist"
   plutil -replace LSEnvironment -json \
-    '{"T3CODE_DESKTOP_PROFILE":"t3code-terminal","T3CODE_DISABLE_AUTO_UPDATE":"true"}' "$plist"
+    '{"T3CODE_DESKTOP_PROFILE":"t3code-terminal","T3CODE_DISABLE_AUTO_UPDATE":"true","T3CODE_DESKTOP_UI_HOTFIX_DIR":"'"$HOME_DIR/ui/$version"'"}' "$plist"
 
   # One stable certificate keeps the app's identity across builds, so keychain items and
   # macOS permissions granted once stay granted.
