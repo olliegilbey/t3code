@@ -85,6 +85,7 @@ import {
 } from "./timelineRowContext";
 import { MESSAGE_HEADING_LEVEL, TimelineRowTimestamp } from "./TimelineRowParts";
 import { ShellCommandText } from "./ShellCommandText";
+import { WorkEntryPreview, WorkEntryPreviewCtx } from "./WorkEntryPreview";
 import { useTerminalMode } from "../../terminalMode";
 import {
   failedToolIconClassName,
@@ -440,6 +441,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
   const groupView = use(WorkGroupViewCtx);
   // Terminal mode opens tool groups, so a thought there stays a label until it is clicked.
   const foldThought = useTerminalMode();
+  const inPreview = use(WorkEntryPreviewCtx);
   const expandedEntries =
     groupView?.state.expandedEntries ?? ctx.workGroupViewState.expandedEntries;
   const [expanded, setExpanded] = useState(() => expandedEntries.has(workEntry.id));
@@ -489,8 +491,10 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
     item?.type === "notification"
       ? splitThreadNames(previewText, relatedThreads)
       : { parts: [previewText], unnamed: relatedThreads };
-  // Every name in the label is a link, so none may be cut off.
-  const wrapLabel = labelUncut || threadNames.parts.length > 1;
+  const labelIsCommand =
+    workEntry.command !== undefined && previewText === commandDisplayText(workEntry.command);
+  // Every name in the label is a link, so none may be cut off. A preview has the whole command below.
+  const wrapLabel = labelUncut || threadNames.parts.length > 1 || (inPreview && !labelIsCommand);
   const selectableLabel = labelUncut || opensFileName;
   const commandNotice =
     !wrapLabel && item?.type === "notification" && item.summary === previewText
@@ -747,7 +751,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
       }
     : undefined;
 
-  return (
+  const row = (
     <WorkLogRow
       data-work-entry-id={workEntry.id}
       data-v2-item-type={workEntry.projectedItem?.item.type}
@@ -826,7 +830,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
                 </>
               ) : threadLabel ? (
                 <ThreadReadLabel label={threadLabel} linked={ctx.threadRef !== null} />
-              ) : workEntry.command && previewText === commandDisplayText(workEntry.command) ? (
+              ) : labelIsCommand ? (
                 <ShellCommandText command={previewText} />
               ) : (
                 threadNames.parts.map((part) =>
@@ -910,7 +914,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
           !toolIconAcceptsTint(entryToolIcon) ? (
             <XIcon aria-hidden className={cn("size-3 shrink-0", failedToolIconClassName)} />
           ) : null}
-          {canExpandProjectedItem ? (
+          {canExpandProjectedItem && !inPreview ? (
             <span
               className={cn(
                 "flex size-4 shrink-0 items-center justify-center",
@@ -971,7 +975,7 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
               environmentId={ctx.activeThreadEnvironmentId}
               cwd={ctx.markdownCwd}
               workspaceRoot={workspaceRoot}
-              onOpenToolDiff={ctx.onOpenToolDiff}
+              onOpenToolDiff={inPreview ? undefined : ctx.onOpenToolDiff}
               onImageExpand={expandImage}
               source={ctx.turnItemSource}
               rowLabel={previewText}
@@ -994,6 +998,15 @@ function WorkEntryLogRow(props: WorkEntryRowProps) {
         </WorkLogDetails>
       ) : null}
     </WorkLogRow>
+  );
+  return (
+    <WorkEntryPreview
+      entryId={workEntry.id}
+      enabled={canExpandProjectedItem && !expanded}
+      preview={<WorkEntryLogRow {...props} />}
+    >
+      {row}
+    </WorkEntryPreview>
   );
 }
 
