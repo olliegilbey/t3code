@@ -41,6 +41,10 @@ Rules:
   files where you can: edits inside upstream files are what conflict.
 - **PRs into `terminal-mode` squash-merge.** `rebuild.sh` fast-forwards to `origin` first, then
   flattens any merge commit, so a merged PR is never dropped.
+- **Blacksmith CI jobs never start on this fork.** It has no Blacksmith runners, so they stay queued.
+  A PR is ready when `check:changed` and the pre-commit hooks pass, every check that can run is
+  green, and no thread is unresolved. Cancel the stuck run after merging:
+  `gh run cancel <run-id> -R olliegilbey/t3code`.
 - **Conflicts are remembered.** The rebase runs with `rerere`, so a conflict resolved once
   resolves itself next time.
 - **A clean rebase can still break a feature.** Environment gradients spread `style` onto the
