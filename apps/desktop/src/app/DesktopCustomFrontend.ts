@@ -15,6 +15,7 @@ import { openDevFrontend, type ProxySource } from "../electron/FrontendServer.ts
 import { m } from "../i18n/messages.ts";
 import * as DesktopAppSettings from "../settings/DesktopAppSettings.ts";
 import * as DesktopWindow from "../window/DesktopWindow.ts";
+import * as DesktopUiHotfix from "./DesktopUiHotfix.ts";
 
 type Selection = DesktopAppSettings.CustomFrontend;
 type FrontendInput = { readonly server: string } | { readonly directory: string };
@@ -45,6 +46,9 @@ const make = Effect.gen(function* () {
   const switches = yield* Semaphore.make(1);
   const listeners = new Set<() => void>();
   let current: CustomFrontendSource | undefined;
+  const hotfix = yield* DesktopUiHotfix.make(
+    Effect.suspend(() => (current ? Effect.void : reload)),
+  );
 
   const notify = Effect.sync(() => {
     for (const listener of listeners) listener();
@@ -190,8 +194,9 @@ const make = Effect.gen(function* () {
 
   const restore = Effect.gen(function* () {
     // Recovery must work even when the settings file has become unwritable.
-    if (current) {
+    if (current ?? hotfix.current()) {
       current = undefined;
+      yield* hotfix.dismiss;
       yield* FiberHandle.clear(watcher);
       yield* reload;
     }
@@ -208,7 +213,13 @@ const make = Effect.gen(function* () {
     }
   }).pipe(switches.withPermits(1), Effect.withSpan("desktop.customFrontend.restore"));
 
-  return DesktopCustomFrontend.of({ current: () => current, start, choose, restore, onChange });
+  return DesktopCustomFrontend.of({
+    current: () => current ?? hotfix.current(),
+    start,
+    choose,
+    restore,
+    onChange,
+  });
 });
 
 export const layer = Layer.effect(DesktopCustomFrontend, make);

@@ -110,6 +110,10 @@ main() {
     unset "$name"
   done
   mkdir -p "$logs"
+  # hotfix-ui.sh takes this lock too: this run's build replaces what it would patch.
+  if [ -z "${T3_FORK_LOCKED:-}" ]; then
+    T3_FORK_LOCKED=1 exec flock -o "$home/build.lock" bash "$repo/fork/rebuild.sh" "$@"
+  fi
   cd "$repo"
 
   [ "$(git branch --show-current)" = "$BRANCH" ] || stop 13 "Not on $BRANCH."
@@ -139,6 +143,7 @@ main() {
     fi
   fi
   stack_check
+  "$repo/fork/hotfix-ui.sh" --install || say "Warning: could not install the UI hotfix timer."
   if [ -n "$(git tag --points-at HEAD --list 'fork-build/*')" ]; then
     say "Nothing new: $(git tag --points-at HEAD --list 'fork-build/*') is this commit."
     deploy "$repo"
