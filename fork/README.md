@@ -10,13 +10,39 @@ Nightly icon and branding. The `9` keeps the build number clear of official ones
 
 ## Updating
 
+**On the Mac, run `t3-swap`.** It picks the gentlest update that is waiting: a UI update reloads the
+window and quits nothing; a full build waits for the Mac's running turns, then swaps the app.
+Devbox threads run through both. `t3-swap --status` shows what is installed and waiting,
+`--rollback` undoes the last one, and `--now` does not wait for turns.
+
+### UI updates, with no restart
+
+A merged PR that changed only the web UI needs no new server or app. `hotfix-ui.sh` looks every
+five minutes (`t3-fork-ui.timer`) for commits on `terminal-mode` past the newest build. It runs
+`check:changed`, builds the UI under that build's version, then puts it:
+
+- **on the devbox**, in the running server's `client` folder. Reload the browser tab to get it. Open
+  tabs keep working, because the old files stay.
+- **on the Mac**, in `ui-staged/`, with a notification. `t3-swap` moves it to `ui/<version>`, where
+  the app looks because its Info.plist sets `T3CODE_DESKTOP_UI_HOTFIX_DIR`. The app's own Custom
+  Frontend setting is no use here: it lives in `~/.t3/userdata`, which the official app reads too.
+
+It stops at the first commit that changes anything else, a server file for instance, since a later
+UI commit may need it. Those wait for the next full build. A UI update skips the full web suite,
+which `rebuild.sh` runs on the same commits. Each belongs to one version, so a full build leaves it
+behind. If an update breaks the app, its crash screen offers the bundled UI.
+
+On the devbox: `fork/hotfix-ui.sh --status`, `--rollback`, and `--retry` after a failure.
+
+### Full builds
+
 A build reaches each machine separately. Either can stay on an older build until you update it.
 
 - **Devbox server.** `deploy.sh` moves it onto the new build once no turn is running there. Nothing
   to do by hand.
 - **Mac app, UI and local server together.** The Mac builds the new tag, then `t3-swap` installs it.
-  Quitting the app stops its local server and any turn running on it, so swap when the Mac's own
-  threads are idle.
+  Quitting the app stops its local server and any turn running on it, so `t3-swap` waits for the
+  Mac's own turns first.
 - **Version match.** The Mac app needs its own version on the devbox. The devbox keeps the last
   three builds, so the Mac can be up to two builds behind.
 
@@ -107,11 +133,11 @@ setting must expect this. Re-enable it in the fork app, or keep the setting out 
 - `mac/build-app.sh` builds the newest `fork-build/*` tag when the Mac is on power, signs it, and
   stages it in `~/.local/share/t3-fork/staged`. The build turns off its own updates. A
   notification says when it is ready.
-- `mac/t3-swap.sh`, installed as `t3-swap`, quits the fork's app, swaps the staged build in, and
-  reopens it. That restarts the Mac's local server too. `t3-swap --rollback` puts the previous
-  build back, and `t3-swap --restart` only restarts it. It opens the app with the bare environment
-  the Dock gives, not the terminal's, so a project's mise `GH_TOKEN` never reaches the server. The
-  official app is never touched.
+- `mac/t3-swap.sh`, installed as `t3-swap`, applies what is waiting (see [Updating](#updating)). The
+  part that quits the app runs detached, so it finishes even from a terminal inside the app; its
+  output is in `swap.log`. `t3-swap --restart` only restarts the app. It opens the app with the bare
+  environment the Dock gives, not the terminal's, so a project's mise `GH_TOKEN` never reaches the
+  server. The official app is never touched.
 
 The certificate gives every build the same identity, so keychain access and macOS permissions
 granted once stay granted. Logs are in `~/Library/Logs/t3-fork`.
