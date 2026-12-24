@@ -60,7 +60,7 @@ function PreviewContent({
           inert
           data-work-entry-preview
           className={cn(
-            "overflow-hidden pt-1",
+            "overflow-hidden px-1 py-2",
             getVirtualizedScrollFadeClassName({ top: false, bottom: clipped }),
           )}
           style={{ maxHeight }}
@@ -100,6 +100,7 @@ export function WorkEntryPreview({
         align="start"
         instantPosition
         collisionBoundary={room?.boundary}
+        variant="glass"
         className="max-w-[min(48rem,var(--available-width))]"
       >
         <PreviewContent entryId={entryId} maxHeight={room?.maxHeight}>
