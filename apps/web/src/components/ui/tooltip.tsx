@@ -64,6 +64,8 @@ function TooltipScrollDismissArea({
         {...props}
         onScrollCapture={(event) => {
           onScrollCapture?.(event);
+          // React also reports scrolls inside a tooltip opened from here, though it is portaled out.
+          if (event.target instanceof Node && !event.currentTarget.contains(event.target)) return;
           tracker.dismissUnfocused();
         }}
       />
@@ -154,6 +156,7 @@ function TooltipPopup({
   className,
   align = "center",
   collisionAvoidance,
+  collisionBoundary,
   sideOffset = 4,
   side = "top",
   variant = "default",
@@ -164,6 +167,7 @@ function TooltipPopup({
 }: TooltipPrimitive.Popup.Props & {
   align?: TooltipPrimitive.Positioner.Props["align"];
   collisionAvoidance?: TooltipPrimitive.Positioner.Props["collisionAvoidance"];
+  collisionBoundary?: TooltipPrimitive.Positioner.Props["collisionBoundary"];
   side?: TooltipPrimitive.Positioner.Props["side"];
   sideOffset?: TooltipPrimitive.Positioner.Props["sideOffset"];
   variant?: TooltipVariant;
@@ -176,6 +180,7 @@ function TooltipPopup({
       <TooltipPositioner
         align={align}
         collisionAvoidance={collisionAvoidance}
+        collisionBoundary={collisionBoundary}
         anchor={anchor}
         side={side}
         sideOffset={sideOffset}

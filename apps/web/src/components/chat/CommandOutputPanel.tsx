@@ -4,7 +4,7 @@ import { TERMINAL_PALETTES, terminalOutputSpans } from "@t3tools/shared/terminal
 import { useAtomValue } from "@effect/atom-react";
 import { Atom } from "effect/reactivity";
 import { T, Var, useGT } from "gt-react";
-import { useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { use, useLayoutEffect, useRef, useState, type RefObject } from "react";
 
 import { useViewportSize } from "../../hooks/useViewportSize";
 import { cn } from "../../lib/utils";
@@ -14,6 +14,7 @@ import { serverEnvironment } from "../../state/server";
 import { orchestrationEnvironment } from "../../state/orchestration";
 import { useEnvironmentQuery } from "../../state/query";
 import type { TurnItemSource } from "./timelineRowContext";
+import { WorkEntryPreviewCtx } from "./WorkEntryPreview";
 import { isPressMove } from "~/lib/pressPointer";
 
 const FOLLOW_SLACK_PX = 8;
@@ -49,6 +50,7 @@ export function CommandOutputPanel(props: {
       ? props.source(input)
       : orchestrationEnvironment.v2.commandOutput({ environmentId: props.environmentId, input }),
   );
+  const inPreview = use(WorkEntryPreviewCtx);
   const [height, setHeight] = useState<number>();
   const scrollRef = useRef<HTMLDivElement>(null);
   const followRef = useRef(true);
@@ -119,7 +121,9 @@ export function CommandOutputPanel(props: {
           ),
         )}
       </div>
-      {props.resizable ? <OutputResizeHandle output={scrollRef} onResize={setHeight} /> : null}
+      {props.resizable && !inPreview ? (
+        <OutputResizeHandle output={scrollRef} onResize={setHeight} />
+      ) : null}
     </>
   );
 }
