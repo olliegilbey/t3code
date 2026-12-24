@@ -40,7 +40,7 @@ only_peer_drift() {
 }
 
 failed_files() {
-  # Vitest prints the project before the file, as "|browser (chromium)| src/…" or, since 5, bare.
+  # Vitest prints the project before the file: "|browser (chromium)|" without colour support, bare with it.
   sed -nE 's/^ FAIL +([^/]*[ |])?([^ |]+\.test\.tsx?)( .*)?$/\2/p' "$1" | sort -u
 }
 
